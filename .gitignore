@@ -12,3 +12,4 @@ storage/
 # Mac and tool files
 .DS_Store
 .impeccable/hook.cache.json
+kanban/
