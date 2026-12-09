@@ -1,0 +1,17 @@
+# Web API
+fastapi
+uvicorn
+python-multipart   # lets FastAPI read uploaded files
+
+# Images
+pillow
+
+# AI video (only needed for VIDEO_ENGINE=local)
+torch
+diffusers
+transformers
+accelerate
+sentencepiece
+protobuf
+imageio
+imageio-ffmpeg

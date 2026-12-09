@@ -1,0 +1,14 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+
+# Customer photos and made videos
+storage/
+
+# Mac and tool files
+.DS_Store
+.impeccable/hook.cache.json

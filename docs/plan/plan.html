@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ekattor Studio — The Plan</title>
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --ink: #1d2230;
+    --soft: #5b6273;
+    --line: #d9dce3;
+    --bg: #fbf8f2;
+    --gold: #b8862b;
+    --gold-bg: #fbf1dc;
+    --cust: #2f6fd6;   --cust-bg: #e6efff;
+    --dir: #a3344f;    --dir-bg: #f9e4ea;
+    --img: #1f9a6b;    --img-bg: #e1f5ec;
+    --vid: #a8500f;    --vid-bg: #fdeadb;
+    --ok: #1f9a6b;
+    --no: #d64545;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: #fff; }
+  .page {
+    width: 210mm; height: 297mm; padding: 18mm 16mm 14mm;
+    background: var(--bg); position: relative; overflow: hidden;
+    page-break-after: always; display: flex; flex-direction: column;
+  }
+  .page:last-child { page-break-after: auto; }
+  .num { position: absolute; bottom: 9mm; right: 16mm; font-size: 10pt; color: var(--soft); }
+  .tag { display: inline-block; font-size: 10pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin-bottom: 4mm; }
+  h1 { font-size: 30pt; line-height: 1.1; margin-bottom: 4mm; }
+  h2 { font-size: 22pt; line-height: 1.15; margin-bottom: 3mm; }
+  h3 { font-size: 13pt; margin-bottom: 2mm; }
+  .lead { font-size: 13pt; color: var(--soft); line-height: 1.45; margin-bottom: 8mm; max-width: 150mm; }
+  p, li { font-size: 11.5pt; line-height: 1.5; }
+  .small { font-size: 10pt; color: var(--soft); }
+
+  /* colored "who" chips */
+  .chip { display: inline-flex; align-items: center; gap: 1.5mm; padding: 1mm 3mm; border-radius: 99px; font-size: 9.5pt; font-weight: 700; }
+  .c-cust { background: var(--cust-bg); color: var(--cust); }
+  .c-dir  { background: var(--dir-bg);  color: var(--dir); }
+  .c-img  { background: var(--img-bg);  color: var(--img); }
+  .c-vid  { background: var(--vid-bg);  color: var(--vid); }
+
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 4mm; padding: 5mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+
+  /* ---------- cover ---------- */
+  .cover { background: #161a26; color: #fff; }
+  .cover .lead { color: #c4c8d4; }
+  .cover h1 span { color: #e8b75a; }
+  .strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3mm; margin-top: 12mm; }
+  .strip .s { background: #222839; border-radius: 4mm; padding: 5mm 2mm; text-align: center; position: relative; }
+  .strip .s .ic { font-size: 24pt; }
+  .strip .s .n { font-size: 9pt; color: #e8b75a; font-weight: 700; margin-top: 2mm; }
+  .strip .s .t { font-size: 10pt; margin-top: 1mm; line-height: 1.3; }
+  .strip .s:not(:last-child)::after { content: "›"; position: absolute; right: -3mm; top: 38%; color: #e8b75a; font-size: 16pt; }
+  .one-line { margin-top: auto; background: #222839; border-left: 2mm solid #e8b75a; border-radius: 3mm; padding: 6mm; font-size: 14pt; line-height: 1.5; }
+
+  /* ---------- big flow ---------- */
+  .flow { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .box { width: 120mm; border-radius: 4mm; padding: 3.2mm 5mm; display: flex; align-items: center; gap: 4mm; border: 1.5px solid; }
+  .box .ic { font-size: 18pt; width: 10mm; text-align: center; }
+  .box b { font-size: 12pt; display: block; }
+  .box span { font-size: 10pt; color: var(--soft); }
+  .b-cust { background: var(--cust-bg); border-color: var(--cust); }
+  .b-dir  { background: var(--dir-bg);  border-color: var(--dir); }
+  .b-img  { background: var(--img-bg);  border-color: var(--img); }
+  .b-vid  { background: var(--vid-bg);  border-color: var(--vid); }
+  .b-gold { background: var(--gold-bg); border-color: var(--gold); }
+  .arrow { width: 2px; height: 6mm; background: var(--ink); position: relative; }
+  .arrow::after { content: ""; position: absolute; bottom: -1px; left: -4px; border: 5px solid transparent; border-top: 6px solid var(--ink); border-bottom: 0; }
+  .check { display: flex; align-items: center; gap: 4mm; }
+  .diamond { width: 44mm; text-align: center; background: #fff; border: 2px solid var(--gold); border-radius: 3mm; padding: 2mm; font-weight: 700; font-size: 11pt; }
+  .side { font-size: 9.5pt; width: 50mm; color: var(--no); font-weight: 600; line-height: 1.35; }
+  .side.l { text-align: right; }
+  .yes { font-size: 9.5pt; color: var(--ok); font-weight: 700; margin: 1mm 0; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; width: 160mm; margin-top: 1mm; }
+  .split .col { display: flex; flex-direction: column; align-items: center; }
+  .split .box { width: 100%; }
+  .forkline { width: 102mm; height: 5mm; border: 2px solid var(--ink); border-bottom: 0; border-radius: 3mm 3mm 0 0; }
+
+  .legend { display: flex; gap: 3mm; flex-wrap: wrap; margin-bottom: 6mm; }
+
+  /* ---------- step pages ---------- */
+  .stephead { display: flex; align-items: center; gap: 4mm; margin-bottom: 4mm; }
+  .stepnum { width: 14mm; height: 14mm; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 16pt; font-weight: 800; flex: none; }
+  .section { margin-bottom: 9mm; }
+
+  .photo { height: 46mm; border-radius: 3mm; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; }
+  .photo img { max-height: 42mm; max-width: 90%; }
+  .desc { font-size: 11pt; line-height: 1.5; font-style: italic; background: var(--cust-bg); border-radius: 3mm; padding: 4mm; }
+  .counter { font-size: 9pt; color: var(--cust); font-weight: 700; margin-top: 2mm; }
+
+  .chat { display: flex; flex-direction: column; gap: 2.2mm; }
+  .q { display: flex; gap: 3mm; align-items: flex-start; }
+  .q .who { flex: none; width: 9mm; height: 9mm; border-radius: 50%; background: var(--dir); color: #fff; display: grid; place-items: center; font-size: 12pt; }
+  .q .bubble { background: var(--dir-bg); border-radius: 0 3mm 3mm 3mm; padding: 2.2mm 4mm; font-size: 10.5pt; line-height: 1.4; }
+  .q .ans { margin-left: auto; background: var(--cust-bg); color: var(--cust); border-radius: 3mm 0 3mm 3mm; padding: 2.2mm 4mm; font-size: 10.5pt; font-weight: 600; max-width: 60mm; text-align: right; }
+
+  .think { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .think div { background: #fff; border: 1px dashed var(--dir); border-radius: 3mm; padding: 3mm; text-align: center; font-size: 10pt; line-height: 1.35; }
+  .think div .ic { font-size: 18pt; display: block; margin-bottom: 1mm; }
+
+  /* compare */
+  .compare { display: grid; grid-template-columns: 1fr 14mm 1fr; align-items: center; gap: 2mm; }
+  .frame { border-radius: 3mm; height: 44mm; display: grid; place-items: center; overflow: hidden; }
+  .frame.white { background: #fff; border: 1px solid var(--line); }
+  .frame.dark { background: radial-gradient(circle at 50% 55%, #6b4f1f 0%, #1a1d2b 65%); }
+  .frame img { max-height: 40mm; }
+  .cap { text-align: center; font-size: 10pt; color: var(--soft); margin-top: 1.5mm; }
+  .big-arrow { font-size: 22pt; text-align: center; color: var(--img); }
+
+  .decide { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-top: 5mm; }
+  .decide div { border-radius: 3mm; padding: 4mm; font-size: 11pt; line-height: 1.45; }
+  .d-ok { background: #e3f5ec; border: 1.5px solid var(--ok); }
+  .d-no { background: #fbe6e6; border: 1.5px solid var(--no); }
+  .decide b { display: block; font-size: 12pt; margin-bottom: 1mm; }
+
+  .plan { background: #fff; border: 1.5px solid var(--dir); border-radius: 4mm; padding: 5mm; }
+  .plan .title { font-size: 10pt; color: var(--dir); font-weight: 700; margin-bottom: 3mm; }
+  .timeline { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-radius: 2mm; overflow: hidden; margin: 2mm 0 3mm; }
+  .timeline div { padding: 3mm; font-size: 10pt; line-height: 1.4; }
+  .timeline .t1 { background: #2a2f42; color: #fff; }
+  .timeline .t2 { background: #3a2f22; color: #fff; }
+  .timeline b { color: #e8b75a; display: block; }
+  .buttons { display: flex; gap: 3mm; margin-top: 3mm; }
+  .btn { padding: 2mm 5mm; border-radius: 2mm; font-weight: 700; font-size: 10.5pt; }
+  .btn.ok { background: var(--ok); color: #fff; }
+  .btn.ch { background: #fff; color: var(--ink); border: 1.5px solid var(--ink); }
+  .typed { margin-top: 3mm; background: var(--cust-bg); border-radius: 3mm; padding: 3mm 4mm; font-size: 10.5pt; font-style: italic; color: var(--cust); }
+
+  /* path table */
+  .paths { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .path { border-radius: 4mm; padding: 5mm; }
+  .path.p-img { background: var(--img-bg); border: 1.5px solid var(--img); }
+  .path.p-vid { background: var(--vid-bg); border: 1.5px solid var(--vid); }
+  .path h3 { display: flex; align-items: center; gap: 2mm; }
+  .dots { display: flex; gap: 1.6mm; margin: 3mm 0; }
+  .dot { width: 10mm; height: 10mm; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 11pt; background: #fff; border: 1.5px solid var(--ink); }
+  .dot.off { opacity: .25; text-decoration: line-through; }
+
+  .loop { display: flex; align-items: center; gap: 3mm; justify-content: center; margin-top: 3mm; }
+  .loop .box { width: 52mm; }
+  .loop .la { font-size: 18pt; color: var(--gold); }
+
+  /* swimlanes */
+  .lanes { display: grid; grid-template-columns: 32mm repeat(6, 1fr); border: 1px solid var(--line); border-radius: 3mm; overflow: hidden; background: #fff; }
+  .lanes > div { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 2.4mm 1.5mm; font-size: 9.2pt; text-align: center; line-height: 1.3; min-height: 17mm; display: grid; place-items: center; }
+  .lanes .h { background: var(--ink); color: #fff; font-weight: 700; min-height: 9mm; }
+  .lanes .who { font-weight: 700; text-align: left; justify-items: start; padding-left: 3mm; }
+  .lanes .on-c { background: var(--cust-bg); }
+  .lanes .on-d { background: var(--dir-bg); }
+  .lanes .on-i { background: var(--img-bg); }
+  .lanes .on-v { background: var(--vid-bg); }
+
+  .cost { margin-top: 3mm; }
+  .bar { display: grid; grid-template-columns: 46mm 1fr; align-items: center; gap: 3mm; margin-bottom: 2.5mm; }
+  .bar .label { font-size: 10.5pt; }
+  .bar .fill { height: 7mm; border-radius: 2mm; display: flex; align-items: center; padding-left: 2mm; font-size: 9pt; font-weight: 700; color: #fff; }
+
+  .words { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .word { background: #fff; border: 1px solid var(--line); border-radius: 3mm; padding: 3.2mm 4mm; }
+  .word b { font-size: 11.5pt; display: block; margin-bottom: .5mm; }
+  .word span { font-size: 10pt; color: var(--soft); line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<!-- =============== PAGE 1: COVER =============== -->
+<section class="page cover">
+  <div class="tag">Ekattor Studio · The Plan</div>
+  <h1>Product photo in.<br><span>Ad or video out.</span></h1>
+  <p class="lead">The customer never writes an AI prompt.<br>An AI "director" asks simple questions and does the hard work.</p>
+
+  <div class="strip">
+    <div class="s"><div class="ic">📤</div><div class="n">STEP 1</div><div class="t">Upload photo + words</div></div>
+    <div class="s"><div class="ic">🎬</div><div class="n">STEP 2</div><div class="t">Director asks questions</div></div>
+    <div class="s"><div class="ic">🖼️</div><div class="n">STEP 3</div><div class="t">Check the product image</div></div>
+    <div class="s"><div class="ic">📝</div><div class="n">STEP 4</div><div class="t">Check the plan</div></div>
+    <div class="s"><div class="ic">🎥</div><div class="n">STEP 5</div><div class="t">Make the video</div></div>
+    <div class="s"><div class="ic">✏️</div><div class="n">STEP 6</div><div class="t">Edit if needed</div></div>
+  </div>
+
+  <div class="one-line">
+    The customer says <b>"yes"</b> two times before we make anything costly:<br>
+    ① "Yes, this is my real product."&nbsp;&nbsp; ② "Yes, this plan is good."
+  </div>
+  <div class="num" style="color:#7d8396">1</div>
+</section>
+
+<!-- =============== PAGE 2: BIG PICTURE =============== -->
+<section class="page">
+  <div class="tag">The big picture</div>
+  <h2>All steps on one page</h2>
+
+  <div class="legend">
+    <span class="chip c-cust">● Customer</span>
+    <span class="chip c-dir">● Director AI</span>
+    <span class="chip c-img">● Image AI</span>
+    <span class="chip c-vid">● Video AI</span>
+  </div>
+
+  <div class="flow">
+    <div class="box b-cust"><div class="ic">📤</div><div><b>1. Upload</b><span>1 photo + 30–40 words about the product</span></div></div>
+    <div class="arrow"></div>
+    <div class="box b-dir"><div class="ic">🎬</div><div><b>2. Director asks 5–8 questions</b><span>Customer answers. May upload more photos.</span></div></div>
+    <div class="arrow"></div>
+    <div class="box b-img"><div class="ic">🖼️</div><div><b>3. Make a high-quality product image</b><span>The director asks the Image AI to make it.</span></div></div>
+    <div class="arrow"></div>
+    <div class="check">
+      <div class="side l">No → make the image again ↺</div>
+      <div class="diamond">Is this my real product?</div>
+      <div class="side" style="visibility:hidden">.</div>
+    </div>
+    <div class="yes">YES ↓</div>
+    <div class="box b-dir"><div class="ic">📝</div><div><b>4. Director writes the plan</b><span>In plain words, not AI language</span></div></div>
+    <div class="arrow"></div>
+    <div class="check">
+      <div class="side l">Change → customer types changes, director rewrites ↺</div>
+      <div class="diamond">Is this plan good?</div>
+      <div class="side" style="visibility:hidden">.</div>
+    </div>
+    <div class="yes">YES ↓</div>
+    <div class="forkline"></div>
+    <div class="split">
+      <div class="col">
+        <div class="box b-img"><div class="ic">🖼️</div><div><b>Image / image ad</b><span>Ready. No step 5.</span></div></div>
+      </div>
+      <div class="col">
+        <div class="box b-vid"><div class="ic">🎥</div><div><b>5. Video / video ad</b><span>Video AI makes it</span></div></div>
+      </div>
+    </div>
+    <div class="arrow" style="margin-top:2mm"></div>
+    <div class="box b-gold"><div class="ic">✏️</div><div><b>6. Customer can type edits</b><span>"Make the price bigger" → new version</span></div></div>
+  </div>
+  <div class="num">2</div>
+</section>
+
+<!-- =============== PAGE 3: STEP 1 + 2 =============== -->
+<section class="page">
+  <div class="tag">Example: a perfume shop</div>
+
+  <div class="section">
+    <div class="stephead"><div class="stepnum">1</div><div><h2>Upload</h2><span class="chip c-cust">Customer</span></div></div>
+    <div class="grid2">
+      <div class="photo"><img src="customer-photo.png" alt="Perfume bottle"></div>
+      <div>
+        <div class="desc">"Royal Attar is an alcohol-free attar made with Arabian oud and rose. It lasts 12 hours. Price ৳1200. We want to sell more before Eid. Our customers are men aged 25–45."</div>
+        <div class="counter">✓ 31 words (needed: 30–40)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="stephead"><div class="stepnum">2</div><div><h2>The director asks questions</h2><span class="chip c-dir">Director AI</span></div></div>
+
+    <p class="small" style="margin-bottom:3mm">First, the director looks at the photo and the words. It thinks like a real ad director:</p>
+    <div class="think" style="margin-bottom:5mm">
+      <div><span class="ic">🔍</span>What is the product?</div>
+      <div><span class="ic">🎯</span>What is the goal?</div>
+      <div><span class="ic">❓</span>What is missing?</div>
+      <div><span class="ic">📸</span>Do I need more photos?</div>
+    </div>
+
+    <div class="chat">
+      <div class="q"><div class="who">🎬</div><div class="bubble">What is this ad for? Eid promo, discount, or new product?</div><div class="ans">Eid promo</div></div>
+      <div class="q"><div class="who">🎬</div><div class="bubble">Is there a discount?</div><div class="ans">20% OFF until Eid</div></div>
+      <div class="q"><div class="who">🎬</div><div class="bubble">Where will you post it?</div><div class="ans">Facebook Reels</div></div>
+      <div class="q"><div class="who">🎬</div><div class="bubble">What feeling do you want? Royal, fresh, or calm?</div><div class="ans">Royal and dark</div></div>
+      <div class="q"><div class="who">🎬</div><div class="bubble">Should we show oud wood and rose petals?</div><div class="ans">Yes</div></div>
+      <div class="q"><div class="who">🎬</div><div class="bubble">Please upload a photo of the back of the bottle.</div><div class="ans">📎 back.png</div></div>
+      <div class="q"><div class="who">🎬</div><div class="bubble">Image, image ad, video, or video ad?</div><div class="ans">Video ad</div></div>
+    </div>
+    <p class="small" style="margin-top:4mm">The director picks the questions itself. A winter jacket would get different questions.</p>
+  </div>
+  <div class="num">3</div>
+</section>
+
+<!-- =============== PAGE 4: STEP 3 + 4 =============== -->
+<section class="page">
+  <div class="section">
+    <div class="stephead"><div class="stepnum">3</div><div><h2>Check the product image</h2><span class="chip c-img">Image AI</span> <span class="chip c-cust">Customer</span></div></div>
+    <div class="compare">
+      <div><div class="frame white"><img src="customer-photo.png" alt=""></div><div class="cap">Customer's photo</div></div>
+      <div class="big-arrow">➜</div>
+      <div><div class="frame dark"><img src="new-image-example.png" alt="" style="width:100%;height:100%;max-height:none;object-fit:cover"></div><div class="cap">New high-quality image</div></div>
+    </div>
+    <p style="text-align:center;margin-top:4mm;font-size:14pt;font-weight:700">"Is this still my product?"</p>
+    <div class="decide">
+      <div class="d-ok"><b>✅ Yes</b>Same shape, same cap, same logo. Go to step 4.</div>
+      <div class="d-no"><b>❌ No</b>Something changed (for example the cap). Make the image again.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="stephead"><div class="stepnum">4</div><div><h2>Check the plan</h2><span class="chip c-dir">Director AI</span> <span class="chip c-cust">Customer</span></div></div>
+    <div class="plan">
+      <div class="title">📝 THE PLAN · 8-second video for Facebook Reels</div>
+      <div class="timeline">
+        <div class="t1"><b>Shot 1 · 0–4 sec</b>Close-up of the bottle. Gold sparkles fall. Text: "Royal Attar"</div>
+        <div class="t2"><b>Shot 2 · 4–8 sec</b>Full bottle with oud wood and rose petals. Text: "৳1200 · 20% OFF this Eid"</div>
+      </div>
+      <p class="small">🎵 Soft Arabic-style music</p>
+      <div class="buttons"><span class="btn ok">✓ Confirm</span><span class="btn ch">✎ Change</span></div>
+      <div class="typed">Change: "Show the rose petals in shot 1 too."</div>
+    </div>
+    <div class="loop">
+      <div class="box b-cust" style="padding:2.5mm 4mm"><div><b style="font-size:10.5pt">Customer types changes</b></div></div>
+      <div class="la">⇄</div>
+      <div class="box b-dir" style="padding:2.5mm 4mm"><div><b style="font-size:10.5pt">Director rewrites the plan</b></div></div>
+    </div>
+    <p class="small" style="text-align:center;margin-top:2mm">This repeats until the customer clicks Confirm.</p>
+  </div>
+  <div class="num">4</div>
+</section>
+
+<!-- =============== PAGE 5: STEP 5 + 6 =============== -->
+<section class="page">
+  <div class="section">
+    <div class="stephead"><div class="stepnum">5</div><div><h2>Make the video</h2><span class="chip c-vid">Video AI</span></div></div>
+    <p style="margin-bottom:4mm">Step 5 is <b>only for videos</b>. The customer picks <b>one</b> result type.</p>
+    <div class="paths">
+      <div class="path p-img">
+        <h3>🖼️ Image or image ad</h3>
+        <div class="dots"><div class="dot">1</div><div class="dot">2</div><div class="dot">3</div><div class="dot">4</div><div class="dot off">5</div><div class="dot">6</div></div>
+        <p class="small">After step 4, the image is ready.</p>
+      </div>
+      <div class="path p-vid">
+        <h3>🎥 Video or video ad</h3>
+        <div class="dots"><div class="dot">1</div><div class="dot">2</div><div class="dot">3</div><div class="dot">4</div><div class="dot">5</div><div class="dot">6</div></div>
+        <p class="small">The video AI makes the video from the approved image and plan.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="stephead"><div class="stepnum">6</div><div><h2>Edit after it is made</h2><span class="chip c-cust">Customer</span> <span class="chip c-dir">Director AI</span></div></div>
+    <div class="flow" style="margin-top:2mm">
+      <div class="box b-gold"><div class="ic">🎞️</div><div><b>Version 1 is ready</b><span>The customer watches it</span></div></div>
+      <div class="arrow"></div>
+      <div class="box b-cust"><div class="ic">⌨️</div><div><b>Customer types an edit</b><span>"Make the price bigger. Use softer music."</span></div></div>
+      <div class="arrow"></div>
+      <div class="box b-dir"><div class="ic">🎬</div><div><b>Director changes the plan</b><span>Then the AI makes it again</span></div></div>
+      <div class="arrow"></div>
+      <div class="box b-gold"><div class="ic">🎞️</div><div><b>Version 2 is ready</b><span>Edit again, or download</span></div></div>
+    </div>
+  </div>
+  <div class="num">5</div>
+</section>
+
+<!-- =============== PAGE 6: WHO DOES WHAT + COST =============== -->
+<section class="page">
+  <div class="tag">Who does what</div>
+  <h2>Four helpers, six steps</h2>
+  <p class="lead" style="margin-bottom:5mm">A colored box means: this helper works in this step.</p>
+
+  <div class="lanes">
+    <div class="h"></div><div class="h">1</div><div class="h">2</div><div class="h">3</div><div class="h">4</div><div class="h">5</div><div class="h">6</div>
+
+    <div class="who"><span class="chip c-cust">Customer</span></div>
+    <div class="on-c">Uploads photo + words</div><div class="on-c">Answers</div><div class="on-c">Says yes / no</div><div class="on-c">Confirms or types changes</div><div></div><div class="on-c">Types edits</div>
+
+    <div class="who"><span class="chip c-dir">Director AI</span></div>
+    <div></div><div class="on-d">Asks questions</div><div class="on-d">Writes the image prompt</div><div class="on-d">Writes the plan</div><div class="on-d">Writes the video prompt</div><div class="on-d">Changes the plan</div>
+
+    <div class="who"><span class="chip c-img">Image AI</span></div>
+    <div></div><div></div><div class="on-i">Makes the image</div><div></div><div></div><div class="on-i">Remakes (image)</div>
+
+    <div class="who"><span class="chip c-vid">Video AI</span></div>
+    <div></div><div></div><div></div><div></div><div class="on-v">Makes the video</div><div class="on-v">Remakes (video)</div>
+  </div>
+
+  <div style="margin-top:12mm">
+    <div class="tag">Why this order?</div>
+    <h2>The costly work comes last</h2>
+    <p class="small" style="margin-bottom:4mm">Each bar shows how costly a step is. The two checks stop mistakes before the costly step.</p>
+    <div class="cost">
+      <div class="bar"><div class="label">🎬 Director questions</div><div><div class="fill" style="width:10%;background:var(--dir)">low</div></div></div>
+      <div class="bar"><div class="label">🖼️ One image</div><div><div class="fill" style="width:28%;background:var(--img)">medium</div></div></div>
+      <div class="bar"><div class="label">📝 The plan</div><div><div class="fill" style="width:10%;background:var(--dir)">low</div></div></div>
+      <div class="bar"><div class="label">🎥 The video</div><div><div class="fill" style="width:100%;background:var(--vid)">high</div></div></div>
+    </div>
+    <div class="one-line" style="background:var(--gold-bg);color:var(--ink);border-left-color:var(--gold);margin-top:6mm;font-size:12pt">
+      If the image is wrong, we find out at step 3, <b>before</b> we pay for a video.
+    </div>
+  </div>
+  <div class="num">6</div>
+</section>
+
+<!-- =============== PAGE 7: WORDS =============== -->
+<section class="page">
+  <div class="tag">Words in this plan</div>
+  <h2>Simple meanings</h2>
+  <p class="lead" style="margin-bottom:6mm">If a word is new, look here.</p>
+  <div class="words">
+    <div class="word"><b>AI model</b><span>A computer program that learned from many examples. It can read, write, or make pictures.</span></div>
+    <div class="word"><b>Director AI</b><span>A low-cost AI that reads the photo and words, asks questions, and plans the ad. Like a real ad director.</span></div>
+    <div class="word"><b>Image AI</b><span>An AI that makes a new picture from a photo and a text instruction.</span></div>
+    <div class="word"><b>Video AI</b><span>An AI that turns a picture into a short moving video.</span></div>
+    <div class="word"><b>Prompt</b><span>The text instruction we give to an AI. The customer never writes it. The director does.</span></div>
+    <div class="word"><b>Plan (scenario)</b><span>What will happen in the ad, written in plain words, so the customer can check it.</span></div>
+    <div class="word"><b>Shot</b><span>One short part of a video, for example 4 seconds.</span></div>
+    <div class="word"><b>High resolution</b><span>A sharp, large picture with many pixels (small dots of color).</span></div>
+    <div class="word"><b>Confirm</b><span>The customer says "yes, this is good, go on".</span></div>
+    <div class="word"><b>Version</b><span>One copy of the result. After an edit, there is a new version.</span></div>
+    <div class="word"><b>Image ad</b><span>A picture of the product with text, for example the price and offer.</span></div>
+    <div class="word"><b>Video ad</b><span>A short video of the product with text and music.</span></div>
+  </div>
+  <div class="num">7</div>
+</section>
+
+</body>
+</html>

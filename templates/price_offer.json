@@ -1,0 +1,24 @@
+{
+  "id": "price_offer",
+  "name": "Price Offer",
+  "description": "Short sale video with big price and offer text. Works for any product.",
+  "themes": ["black_gold", "maroon", "navy"],
+  "shots": [
+    {
+      "start": "hero",
+      "seconds": 4,
+      "prompt": "{product} stands still in the center on a black round stand. {extra} around it, warm light shines on the {material}. {camera}. Dark background, product advertisement, sharp focus, no people, no hands, no text."
+    },
+    {
+      "start": "closeup",
+      "seconds": 4,
+      "prompt": "Close-up of {product} made of {material}. Golden sparkles fall slowly, a soft warm glow pulses behind it. It does not move. {camera}. Dark background, product advertisement, sharp focus, no people, no hands, no text."
+    }
+  ],
+  "texts": [
+    {"shot": 0, "text": "{name}", "place": "top", "size": 30},
+    {"shot": 0, "text": "{price}", "place": "bottom", "size": 44},
+    {"shot": 1, "text": "{offer}", "place": "top", "size": 30},
+    {"shot": 1, "text": "ORDER NOW", "place": "bottom", "size": 34}
+  ]
+}

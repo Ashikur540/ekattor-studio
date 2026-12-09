@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-07T07:06:08.628Z",
+        "reason": "Inter is the documented font in ai-studio/DESIGN.md typography; guide follows the project design system"
+      }
+    ]
+  }
+}
