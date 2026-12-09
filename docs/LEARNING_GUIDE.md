@@ -1,5 +1,7 @@
 # Ekattor Studio — Learning Guide
 
+> **Note (9 Dec 2026):** this guide explains the **old version** of the code. That code was deleted so the new version can grow from zero. To read it, check out commit `9ae1f56` (`git checkout 9ae1f56`, then `git checkout main` to come back). Card #31 updates this guide for the new version.
+
 This guide explains the whole project in simple words.
 Use it to learn **Python**, **FastAPI**, **PyTorch**, and the other tools in this project.
 

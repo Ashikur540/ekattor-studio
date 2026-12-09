@@ -10,6 +10,8 @@
 
 **Spec:** [docs/superpowers/specs/2026-12-09-generation-api-design.md](../specs/2026-12-09-generation-api-design.md) — read it first. Section numbers below (like "spec 7.3") point into it.
 
+> **Update 2026-12-09:** the old template code (`app/`, `templates/`, `static/guide.html`, `run.sh`) was **deleted before the build started**, so the owner can watch the new code grow. Every "Modify" or "Rewrite" below means "create a new file". Where a task reuses old code (fonts in Task 1, `text_image` in Task 6, `DemoEngine`, `join`, `add_music` in Task 8), read it with `git show 9ae1f56:<path>`. Task 12's delete step is already done.
+
 ## Global Constraints
 
 - The owner is learning Python through this code. Short functions, one job per file, plain names, a docstring at the top of every file saying what it does in simple English. No clever tricks (no metaclasses, no decorators you write yourself, no deep inheritance).
