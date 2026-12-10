@@ -1,7 +1,7 @@
 # Generation API — Design
 
 Date: 9 December 2026
-Status: draft v2, waiting for approval
+Status: draft v3, waiting for approval. Aligned with `decision-log.md` (D27 to D38) on 10 Dec 2026. Points still being discussed are marked **OPEN**.
 
 This document describes the new backend for **making content**: a product photo goes in, and a finished image, image ad, video, or video ad comes out. It is written in simple English on purpose. The owner of this project is learning Python, FastAPI and PyTorch through it.
 
@@ -11,7 +11,7 @@ This document describes the new backend for **making content**: a product photo 
 
 The current code ([app/](../../../app/)) uses fixed style templates. The customer picks a template and gets a video. The new plan uses an **AI director**. The director looks at the product, asks smart questions, and plans the ad like a real ad director. The customer never writes an AI prompt.
 
-The customer checks the work before we make the costly result. They always see the **plan** in plain words first. For videos, they also check a **check image** ("Is this still my real product?").
+The customer checks the work before we make the costly result. For videos, one screen shows the **plan** as chips and a **preview image** of her real product ("Is this still my product? Is this the vibe I want?"). Images skip this step (D46).
 
 So we spend less money on results the customer does not want.
 
@@ -23,46 +23,46 @@ Users: Facebook sellers and small online shops in Bangladesh. Most have little s
 
 ### 2.1 Step 1 is the same for everything
 
-The customer uploads 1 product photo, writes 30–40 words about the product, and picks **one** option. Every option shows its **credit estimate** (see section 10):
+The customer first picks a tool on the dashboard: **Image**, **Video** or **Campaign** (D37). Then she sees that tool's upload screen (D34):
 
 ```
- What do you want?
- ( ) Image                  ~ N credits
- ( ) Image ad               ~ N credits
- ( ) Video, Standard        ~ N credits   (AI pictures + FFmpeg effects)
- ( ) Video, Pro             ~ N credits   (AI motion)
- ( ) Video ad, Standard     ~ N credits
- ( ) Video ad, Pro          ~ N credits
+ [ photo ] [ + ] [ + ] [ + ]     Image: 1 photo. Video, Campaign: up to 4 (D35)
+ Tell us what you want (optional, about 20–30 words)
+ Category:  Perfume ▾            pre-picked from the shop profile (D21)
+ Occasion:  [Regular day*] [Eid] [Puja] ...   festival pre-picked only when close (D33)
+ Post on:   [Facebook post*] [Story/Reel] [Meta ad] ...   Campaign: several (D38)
+            [ Next · N credits ]  estimate shown before the tap
 ```
+
+- There is no separate "ad" option. Picking an ad place (Meta ad, Google ad, TikTok ad) makes the output `image_ad` or `video_ad` (D12).
+- Video and Campaign: she picks **Standard** or **Pro** on the upload screen, before the director runs. Each chip shows its credit estimate and a 3 second sample (D41).
 
 ### 2.2 Image and image ad
 
 | Step | What happens | Who |
 |---|---|---|
 | 1 | Upload, pick option, see estimate | Customer |
-| 2 | Director asks 5–8 questions it picks itself. It may ask for more photos. | Director AI + Customer |
-| 3 | Director shows the **plan** in plain words. Customer clicks Confirm, or **types what exactly to change**. Changes → director rewrites the plan and shows it again. | Director AI + Customer |
-| 4 | Image AI makes the **final image** once. For an image ad, our code draws the text on it. | Image AI |
+| 2 | Director asks 2–4 questions it picks itself (D29, D44). | Director AI + Customer |
+| 3 | No plan screen (D46). The director writes the prompt from the answers, and image AI makes the **final image** once. For an image ad, our code draws the text on it. The last button on the questions screen shows the total cost. | Director AI + Image AI |
 | Edit | Customer **types what exactly to change** → a new version is made | Customer + Director AI |
 
-There is **no check image** for images. If the product looks wrong in the final image, the customer fixes it with an edit.
+There is **no plan screen and no check image** for images (D46). If the product looks wrong in the final image, the customer fixes it with an edit.
 
 ### 2.3 Video and video ad
 
 | Step | What happens | Who |
 |---|---|---|
 | 1 | Upload, pick option (Standard or Pro), see estimate | Customer |
-| 2 | Director asks 5–8 questions. It may ask for more photos (for example the back of the bottle). | Director AI + Customer |
-| 3 | Image AI makes a **check image**. Customer answers "Is this my real product?" Yes → step 4. No → customer **types what exactly to change**, and we make the check image again. | Director AI + Image AI + Customer |
-| 4 | Director shows the **plan** in plain words. Confirm, or **type what exactly to change**. | Director AI + Customer |
-| 5 | Make the video (see 2.4) | Image AI + FFmpeg (+ Video AI for Pro) |
+| 2 | Director asks 2–5 questions (D29, D44). It may ask for more photos (for example the back of the bottle); she can always skip (D35). | Director AI + Customer |
+| 3 | Director writes the **plan**, and image AI makes a **preview image** (her real product, in the video's shape and mood). One screen shows both: plan as chips + preview image (D46). Two reasons: she sees the vibe, and she checks her product was not changed (green strawberries must not become ripe red ones). Confirm, or **type what exactly to change** → plan and/or preview made again. | Director AI + Image AI + Customer |
+| 4 | Make the video (see 2.4) | Image AI + FFmpeg (+ Video AI for Pro) |
 | Edit | Customer **types what exactly to change** → a new version is made | Customer + Director AI |
 
 ### 2.4 Standard and Pro video
 
 | | Standard | Pro |
 |---|---|---|
-| Pictures | Image AI makes 2–3 scene pictures, using the approved check image as reference | Image AI makes 1 start picture per shot, using the approved check image as reference |
+| Pictures | Image AI makes 2–3 scene pictures, using the approved preview image as reference | Image AI makes 1 start picture per shot, using the approved preview image as reference |
 | Motion | **FFmpeg only**: zoom, pan, light sweep, fades | **Video AI** turns each start picture into a moving shot (ComfyUI now, fal.ai later) |
 | Join, text, music | FFmpeg | FFmpeg |
 | Cost | Low | Higher |
@@ -77,12 +77,16 @@ There is **no check image** for images. If the product looks wrong in the final 
 | `video` | Moving product video + music. No text. |
 | `video_ad` | Moving product video + music + text drawn on it. |
 
+The output type comes from the tool + the place: an ad place gives `image_ad` / `video_ad` (D12).
+
 ### 2.6 Rules from the project owner
 
-- One option per order.
-- Every "change" (check image, plan, edit) is **typed text**: the customer writes what exactly they want changed.
+- One output per order. A **Campaign** makes several orders that share one upload, one set of questions and one style (D38).
+- The plan screen shows the plan as tappable chips plus a "Want something different?" text box. No raw prompt is ever shown (D32).
+- Every "change" (video preview, edit) is **typed text**: the customer writes what exactly they want changed. Each one runs AI, so each costs credits, shown on the button (D45).
 - Text on images and videos (name, price, offer, especially Bangla) is **drawn by our code**, never by the AI. AI often writes Bangla letters wrong.
 - Edits remake **only what changed** (see section 7.4).
+- After the result, only light tweaks with no AI: edit text, "+ Add text", font, size, position presets, colors, music. No full editor (D42).
 
 ---
 
@@ -187,7 +191,11 @@ We use **SQLModel** (a small library by the FastAPI author; one class is both a 
 | `owner_id` | text, empty for now | For login later |
 | `output_type` | text | `image`, `image_ad`, `video`, `video_ad` |
 | `quality` | text, empty for images | `standard` or `pro` |
-| `description` | text | The customer's 30–40 words |
+| `description` | text | Her own text, optional (about 20–30 words) |
+| `category` | text | From the shop profile, can be changed (D21) |
+| `occasion` | text | `regular` or a festival (D33) |
+| `place` | text | Where she will post (D9). Ad places give the ad output types |
+| `campaign_id` | text, empty | Same value for all orders of one Campaign (D38) |
 | `status` | text | Where the order is now (see 7.3) |
 | `busy` | true/false | True while a worker is working on it |
 | `step_text` | text | Simple words for the customer, like "Making your image" |
@@ -208,9 +216,9 @@ Every photo and result is one row. Files are saved in `storage/orders/<order id>
 | Field | Meaning |
 |---|---|
 | `id`, `order_id` | |
-| `kind` | `photo` (from customer), `check_image`, `scene_image`, `start_image`, `shot`, `result` |
+| `kind` | `photo` (from customer), `preview_image`, `scene_image`, `start_image`, `shot`, `result` |
 | `path` | for example `storage/orders/a1b2c3d4/result_v2.mp4` |
-| `approved` | true for the check image the customer said "Yes" to |
+| `approved` | true for the preview image the customer said "Yes" to |
 | `note` | for example the change text that made this file |
 | `fingerprint` | short code made from how the file was made (prompt, seconds, seed, reference image). Same fingerprint = reuse the file |
 | `cost_usd` | real cost to make this file |
@@ -224,27 +232,23 @@ A state machine means: an order is always in **one** status, and only some moves
 **Image and image ad:**
 
 ```
-asking ─▶ waiting_answers ─▶ writing_plan ─▶ waiting_plan_ok ─▶ making_result ─▶ done
-                                  ▲                │ change              ▲          │ edit
-                                  └────────────────┘                     └──────────┘
+asking ─▶ waiting_answers ─▶ making_result ─▶ done
+                                    ▲             │ edit
+                                    └─────────────┘
 ```
 
 **Video and video ad:**
 
 ```
-asking ─▶ waiting_answers ─▶ making_check_image ─▶ waiting_image_ok
-                                   ▲                    │ change
-                                   └────────────────────┘
-                                                        │ yes
-                                                        ▼
-               writing_plan ─▶ waiting_plan_ok ─▶ making_result ─▶ done
-                    ▲                │ change            ▲           │ edit
-                    └────────────────┘                   └───────────┘
+asking ─▶ waiting_answers ─▶ making_preview ─▶ waiting_preview_ok ─▶ making_result ─▶ done
+                                  ▲                  │ change             ▲           │ edit
+                                  └──────────────────┘                    └───────────┘
+making_preview = director writes the plan + image AI makes the preview image (D46)
 ```
 
 - While a worker runs, `busy` is true.
 - If the work fails, `status` stays the same, `busy` becomes false, and `error` is filled. The customer can press "Try again" (`POST /api/orders/{id}/retry`). It continues from the part that failed (if shot 2 failed, shot 1 is not made again).
-- A route that does not match the status answers **409 Conflict**. Example: confirming a plan while the order is in `waiting_answers`, or sending a check-image answer for an image order.
+- A route that does not match the status answers **409 Conflict**. Example: confirming a preview while the order is in `waiting_answers`, or sending a preview answer for an image order.
 
 ### 7.4 Edits: remake only what changed
 
@@ -264,12 +268,11 @@ All routes are under `/api`. Slow work answers **202 Accepted** at once with the
 | # | Method and path | Body | What it does | Allowed when status is |
 |---|---|---|---|---|
 | 1 | `GET /api/estimates` | — | Credit estimate for all 6 options (for the step 1 screen) | — |
-| 2 | `POST /api/orders` | form: `photo` (file), `description`, `output_type`, `quality` | Save the order and its estimate, start the director's questions | — |
+| 2 | `POST /api/orders` | form: `photos` (1 file for image, up to 4 for video), `description` (optional), `tool`, `category`, `occasion`, `place` (Campaign: several), `quality` | Save the order and its estimate, start the director's questions | — |
 | 3 | `GET /api/orders/{id}` | — | Everything React needs to show the current screen | any |
 | 4 | `POST /api/orders/{id}/photos` | form: `photo` (file), `question_id` | Upload an extra photo the director asked for | `waiting_answers` |
-| 5 | `POST /api/orders/{id}/answers` | JSON: `{"answers": {"q1": "Eid promo", ...}}` | Save answers. Video: start the check image. Image: start the plan. | `waiting_answers` |
-| 6 | `POST /api/orders/{id}/check-image` | JSON: `{"ok": true}` or `{"ok": false, "changes": "the cap should be gold, not silver"}` | Yes → director writes the plan. Change → make the check image again. **Video only.** | `waiting_image_ok` |
-| 7 | `POST /api/orders/{id}/plan` | JSON: `{"ok": true}` or `{"ok": false, "changes": "add rose petals"}` | Confirm → make the result. Change → director rewrites the plan | `waiting_plan_ok` |
+| 5 | `POST /api/orders/{id}/answers` | JSON: `{"answers": {"q1": "Eid promo", ...}}` | Save answers. Image: make the final image. Video: write the plan and make the preview image. | `waiting_answers` |
+| 6 | `POST /api/orders/{id}/preview` | JSON: `{"ok": true}` or `{"ok": false, "changes": "the strawberries should stay green"}` | Confirm → make the video. Change → plan and/or preview made again. **Video only** (D46). | `waiting_preview_ok` |
 | 8 | `POST /api/orders/{id}/edits` | JSON: `{"changes": "make the price bigger"}` | Director changes the plan, then a new version is made | `done` |
 | 9 | `POST /api/orders/{id}/retry` | — | Run the failed part again | any, when `error` is set |
 | 10 | `GET /api/health` | — | Are Redis, ComfyUI and the OpenRouter key OK? | — |
@@ -282,7 +285,7 @@ All routes are under `/api`. Slow work answers **202 Accepted** at once with the
   "id": "a1b2c3d4",
   "output_type": "video_ad",
   "quality": "standard",
-  "status": "waiting_plan_ok",
+  "status": "waiting_preview_ok",
   "busy": false,
   "step_text": "Please check the plan",
   "progress": 100,
@@ -293,7 +296,7 @@ All routes are under `/api`. Slow work answers **202 Accepted** at once with the
     {"id": "q6", "text": "Please upload a photo of the back of the bottle.", "type": "photo"}
   ],
   "answers": {"q1": "Eid promo", "q6": "photo_2.png"},
-  "check_image_url": "/files/a1b2c3d4/check_2.png",
+  "preview_image_url": "/files/a1b2c3d4/preview_2.png",
   "plan_text": "An 8-second tall video for Facebook Reels. Shot 1 ...",
   "results": [{"version": 1, "url": "/files/a1b2c3d4/result_v1.mp4", "changes": null}]
 }
@@ -305,9 +308,13 @@ The director returns questions in this shape, so React can draw the right input:
 
 | `type` | React shows |
 |---|---|
-| `choice` | buttons from `options` |
-| `text` | a text box |
-| `photo` | an upload button (uses route 4) |
+| `choice` | chips, pick one, from `options` |
+| `multi` | chips, pick many, from `options` |
+| `yesno` | a toggle |
+| `text` | a small text box |
+| `photo` | an upload button (uses route 4). Video only, always with "Skip" (D35) |
+
+Every question has a `default`, so she can skip any of them. Chip questions also get an "Other" chip that opens a small text box (D17).
 
 ---
 
@@ -327,7 +334,7 @@ Each part is one small file with one job.
 | `app/services/openrouter.py` | The only file that talks to OpenRouter (text, JSON and image calls). Returns the real cost of each call |
 | `app/services/director.py` | The director's jobs: `ask_questions`, `write_image_prompt`, `write_plan`, `apply_changes` |
 | `app/services/image_maker.py` | Make check, scene, start and final images (via OpenRouter) |
-| `app/services/text_drawer.py` | Draw name, price and offer text on images (Pillow; moved from today's `video_editor.py`) |
+| `app/services/text_drawer.py` | Draw name, price and offer text on images (Pillow; moved from today's `video_editor.py`). Bangla must be shaped correctly: Pillow needs its raqm layout, and FFmpeg text needs text shaping. Test with real Bangla early (D42). |
 | `app/services/video_engines/` | `base.py` (the shared shape), `demo.py` (FFmpeg zoom, no AI), `comfyui.py`, later `fal.py` |
 | `app/services/standard_video.py` | Standard video: animate scene pictures with FFmpeg effects |
 | `app/services/video_editor.py` | Join shots, add text and music (FFmpeg; already exists) |
@@ -340,16 +347,18 @@ Each part is one small file with one job.
 
 - Uses one OpenRouter model that can read images (a "vision" model).
 - Always answers in **JSON** with a fixed shape (OpenRouter supports `response_format` with a JSON schema). Our code checks the shape with Pydantic.
+- Our code checks the questions before showing them: 2–4 questions for images, 2–5 for videos (settings, D44), a known type, 2–6 options for chips, no empty or cut text, no repeats, a default on each, photo questions only for video. Fails: ask once more. Fails again: show the hand-made questions for her category (D29).
+- Every image prompt it writes carries a fixed rule: keep the product exactly as in her photo (color, shape, label, ripeness, texture); only the presentation gets better (D47).
 - Never guesses text that will be drawn (name, price, offer). If it is not clearly in the description, it asks. All drawn text is shown in the plan.
 - Its four jobs:
-  1. `ask_questions(photo, description, output_type, quality)` → 5–8 questions
-  2. `write_image_prompt(...)` → prompt for the check image (with the customer's change text, if any)
+  1. `ask_questions(photos, description, category, occasion, place, output_type, quality)` → 2–4 questions (image) or 2–5 (video)
+  2. `write_image_prompt(...)` → prompt for the preview image (video) or the final image (image) (with the customer's change text, if any)
   3. `write_plan(...)` → `plan_text` for the customer + machine details: pictures and shots, each with prompts, seconds, effects (Standard) and texts to draw
   4. `apply_changes(plan, changes_text)` → a new plan (used for plan changes and edits)
 
 ### 9.2 Reference images
 
-After the customer approves the check image (videos), every later picture uses the **approved check image as the main reference**, plus the original photos. For images (no check image), the final image uses the original photos.
+After the customer approves the preview image (videos), every later picture uses the **approved preview image as the main reference**, plus the original photos. For images (no preview), the final image uses the original photos.
 
 ### 9.3 Video engines (Pro)
 
@@ -385,15 +394,15 @@ credits = round up( estimated cost in $ × CREDIT_MARGIN ÷ CREDIT_VALUE_USD )
 |---|---|
 | Image | director calls + 1 final image |
 | Image ad | same as Image (text is drawn by our code, $0) |
-| Video, Standard | director calls + 1 check image + scene pictures |
-| Video, Pro | director calls + 1 check image + start pictures + video seconds × video price |
+| Video, Standard | director calls + 1 preview image + scene pictures |
+| Video, Pro | director calls + 1 preview image + start pictures + video seconds × video price |
 | Video ad | same as the matching Video option |
 
 - **Director calls:** a fixed number of calls (setting) × average tokens (setting) × the model's price per token.
 - **Image price:** the image model's price per image.
 - Prices come from OpenRouter's public list (`GET https://openrouter.ai/api/v1/models`). We download it at most once a day and keep a copy. `lab.py` in model-lab already does this.
 - **Video price:** ComfyUI on the Mac has no API price, so `LOCAL_VIDEO_COST_PER_SECOND` is a setting. With fal.ai later, we use fal's price per second.
-- The number of scene pictures and shots for the estimate is the default (section 15). The estimate is the **minimum**. Edits are free and not included.
+- The number of scene pictures and shots for the estimate is the default (section 15). The estimate is the **minimum**. Edits are not in the estimate. Edits that run AI cost credits; edits with no AI (text, price, font) are free (D3).
 
 ### 10.3 Real cost
 
@@ -401,7 +410,7 @@ OpenRouter reports the real cost of each call (`usage.cost`). We save it on each
 
 ### 10.4 Example
 
-Video, Standard: director $0.004 + check image $0.039 + 3 scene pictures $0.117 = **$0.16**.
+Video, Standard: director $0.004 + preview image $0.039 + 3 scene pictures $0.117 = **$0.16**.
 With `CREDIT_MARGIN = 3` and `CREDIT_VALUE_USD = 0.008`: 0.16 × 3 ÷ 0.008 = **60 credits**.
 (Example prices only.)
 
@@ -431,7 +440,7 @@ With `CREDIT_MARGIN = 3` and `CREDIT_VALUE_USD = 0.008`: 0.16 × 3 ÷ 0.008 = **
 
 - No route waits for AI. Slow work always goes to Celery.
 - OpenRouter network errors: the task tries again 2 more times (Celery `autoretry_for`), with a short wait.
-- If the director's JSON has the wrong shape: ask once more, then fail with a simple message.
+- If the director's questions fail the check: ask once more, then use the hand-made questions for her category (D29). She never sees a broken form. For other director jobs: ask once more, then fail with a simple message.
 - ComfyUI: if it is not running, the task fails at once with "Video maker is not running". If a shot takes longer than 15 minutes, it fails.
 - A failed task never leaves `busy` true.
 - Errors for the customer are simple words. Full details go to the worker's terminal log.
@@ -473,12 +482,12 @@ A single script that starts all of them is a builder's choice.
 - Celery + Redis for background work.
 - ComfyUI for AI video on the Mac now; fal.ai later.
 - Director AI and image AI from OpenRouter.
-- Output types: image, image ad, video, video ad (meanings in 2.5). One per order.
-- Images: questions → plan → final image → edits. **No check image.**
-- Videos: questions → check image → plan → video → edits.
+- Output types: image, image ad, video, video ad (meanings in 2.5). One per order; a Campaign is several orders (D38).
+- Images: questions → final image → edits. **No plan screen, no preview** (D46).
+- Videos: questions → plan + preview image on one screen → video → edits (D46).
 - Every change is typed by the customer: what exactly to change.
 - Video quality: **Standard** (image AI pictures + FFmpeg effects) or **Pro** (video AI + FFmpeg). Picked in **step 1**.
-- Step 1 shows a credit estimate for every option, based on model prices. Credits are only shown now, not taken.
+- Step 1 shows a credit estimate, based on model prices. Credits are only shown now, not taken. When charging is built, it follows D31 (producer charged when it runs, refund rules).
 - Edits remake only what changed.
 
 ## 16. Calls I made (please check)
@@ -488,7 +497,7 @@ A single script that starts all of them is a builder's choice.
 - Two Celery lines: `ai` (4 at once) and `video` (1 at a time, Pro shots only).
 - Fake engines so everything can be tried for $0.
 - All routes start with `/api`.
-- Later pictures use the approved check image as the main reference.
+- Later pictures use the approved preview image as the main reference.
 - The director never guesses the name, price or offer.
 - "Try again" continues from the part that failed.
 - Old template code is removed only after the new flow works.
