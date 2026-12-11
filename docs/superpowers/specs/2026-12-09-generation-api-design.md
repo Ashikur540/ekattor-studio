@@ -1,7 +1,7 @@
 # Generation API — Design
 
 Date: 9 December 2026
-Status: draft v2, waiting for approval
+Status: approved (v2). Update 2026-12-10: the database is **PostgreSQL**, not SQLite (owner's decision; they will need it for user data later).
 
 This document describes the new backend for **making content**: a product photo goes in, and a finished image, image ad, video, or video ad comes out. It is written in simple English on purpose. The owner of this project is learning Python, FastAPI and PyTorch through it.
 
@@ -121,7 +121,9 @@ There is **no check image** for images. If the product looks wrong in the final 
 - Video AI now: **ComfyUI** on this Mac, running LTX-Video. Later: **fal.ai**.
 - Frontend: **React**, separate app, calls this API. Needs CORS (permission for the React address to call the API).
 - FFmpeg is installed at `/opt/homebrew/bin/ffmpeg`.
-- Not installed yet: **Redis**, **ComfyUI**, **Celery**.
+- Database: **PostgreSQL 17** on this Mac (Homebrew service). Databases `ekattor` (development) and `ekattor_test` (tests only; emptied before every test).
+- Installed (10 Dec 2026): Redis 8.12, PostgreSQL 17.12, Celery 5.7, psycopg 3.3. Not installed yet: **ComfyUI**.
+- Python libraries are installed with **uv** (`uv pip install -r requirements.txt --python .venv/bin/python`); the `.venv` has no pip.
 
 ---
 
@@ -155,20 +157,23 @@ The old direct-PyTorch engine stays in the code as a learning example, but the n
 
 ## 6. The big picture
 
-Five programs run on the Mac:
+Six programs run on the Mac:
 
 ```
  React app ──HTTP──▶ ① FastAPI (uvicorn, port 8000)
-                         │  saves orders in ② SQLite (one file: storage/studio.db)
+                         │  saves orders in ② PostgreSQL (database "ekattor")
                          │  puts work in ③ Redis (port 6379, the waiting lines)
                          ▼
                      ④ Celery workers  ── take work from Redis
                          ├─ "ai" line   : 4 at once  → OpenRouter (director, images), FFmpeg
                          └─ "video" line: 1 at a time → ⑤ ComfyUI (port 8188) → LTX-Video
+
+ ② PostgreSQL (port 5432) and ③ Redis run as background services (brew services).
+ ⑥ The React app runs separately (built later by the frontend partner).
 ```
 
 - **FastAPI** only checks input, saves it, puts work in a line, and answers at once.
-- **Celery workers** do all slow work and write progress into SQLite.
+- **Celery workers** do all slow work and write progress into PostgreSQL.
 - React asks `GET /api/orders/{id}` every 2 seconds and shows what it gets.
 
 Why two lines? OpenRouter calls are slow only because of the network, so several can run at the same time. AI video uses the Mac GPU, so only one can run. Only Pro video shots go to the `video` line.
@@ -177,7 +182,11 @@ Why two lines? OpenRouter calls are slow only because of the network, so several
 
 ## 7. Data
 
-We use **SQLModel** (a small library by the FastAPI author; one class is both a database table and a data shape).
+We use **SQLModel** (a small library by the FastAPI author; one class is both a database table and a data shape) on **PostgreSQL**, through the **psycopg** driver.
+
+- Table names: `orders`, `files`, `version_files`.
+- JSON fields (`questions`, `answers`, `plan`) use PostgreSQL's **JSONB** type. A JSON field must be given a **new** value to be saved; changing it in place is lost.
+- `create_tables()` only makes missing tables. Changing an existing table needs a migration (for example **Alembic**). Until there is real customer data, the development database can simply be dropped and made again.
 
 ### 7.1 Table `orders`
 
@@ -319,7 +328,7 @@ Each part is one small file with one job.
 |---|---|
 | `app/main.py` | Make the FastAPI app, add CORS, add the routes |
 | `app/config.py` | All settings, read from a `.env` file |
-| `app/db.py` | Connect to SQLite |
+| `app/db.py` | Connect to PostgreSQL |
 | `app/models.py` | The `Order`, `File` and `VersionFile` tables |
 | `app/schemas.py` | The shapes of API requests and answers |
 | `app/routes/orders.py` | The routes in section 8. Short functions: check, save, send work to Celery, answer |
@@ -419,6 +428,8 @@ With `CREDIT_MARGIN = 3` and `CREDIT_VALUE_USD = 0.008`: 0.16 × 3 ÷ 0.008 = **
 | `VIDEO_ENGINE` | `comfyui`, `demo`, later `fal` | Pro video only |
 | `COMFYUI_URL` | `http://127.0.0.1:8188` | |
 | `REDIS_URL` | `redis://localhost:6379/0` | |
+| `DATABASE_URL` | `postgresql+psycopg://localhost/ekattor` | The development database |
+| `TEST_DATABASE_URL` | `postgresql+psycopg://localhost/ekattor_test` | Tests empty it. Its name must end in `_test`. |
 | `FRONTEND_ORIGINS` | `http://localhost:5173` | Allowed React addresses (CORS) |
 | `CREDIT_VALUE_USD` | `0.008` | What 1 credit is worth in $ (300 credits ≈ ৳299) |
 | `CREDIT_MARGIN` | `3` | We charge this many times the cost |
@@ -440,6 +451,8 @@ With `CREDIT_MARGIN = 3` and `CREDIT_VALUE_USD = 0.008`: 0.16 × 3 ÷ 0.008 = **
 
 ## 13. What happens to today's code
 
+> **Update 2026-12-10:** all old code was deleted **before** the build started, so the owner can watch the new code grow. It is in git commit `9ae1f56`. The table below now says where each old piece is reused.
+
 | Today | New plan |
 |---|---|
 | `app/jobs.py` (thread queue) | Replaced by Celery in `app/worker.py` |
@@ -455,7 +468,8 @@ With `CREDIT_MARGIN = 3` and `CREDIT_VALUE_USD = 0.008`: 0.16 × 3 ÷ 0.008 = **
 ## 14. How to start everything (for development)
 
 ```
-Terminal 1:  redis-server
+Always on:   PostgreSQL and Redis (brew services start postgresql@17 / redis)
+Terminal 1:  (only if Redis is not a service) redis-server
 Terminal 2:  ComfyUI (python main.py --listen 127.0.0.1 --port 8188)   ← only for Pro video
 Terminal 3:  celery -A app.worker worker -Q ai    --concurrency 4
 Terminal 4:  celery -A app.worker worker -Q video --concurrency 1
@@ -471,6 +485,9 @@ A single script that starts all of them is a builder's choice.
 - FastAPI is the only backend. No Laravel.
 - Plan only the generation part now. No login, payments or image store yet.
 - Celery + Redis for background work.
+- **PostgreSQL** for data (decided 2026-12-10; user data comes later).
+- Old code deleted before the build, so the new code grows from zero.
+- After each task, a learning note in `docs/learning/task-NN-*.md` explains what was done and how to read the code.
 - ComfyUI for AI video on the Mac now; fal.ai later.
 - Director AI and image AI from OpenRouter.
 - Output types: image, image ad, video, video ad (meanings in 2.5). One per order.
@@ -483,7 +500,7 @@ A single script that starts all of them is a builder's choice.
 
 ## 16. Calls I made (please check)
 
-- SQLite + SQLModel to save orders.
+- PostgreSQL + SQLModel to save orders (changed from SQLite on 2026-12-10 by the owner).
 - React asks for updates every 2 seconds (no WebSocket).
 - Two Celery lines: `ai` (4 at once) and `video` (1 at a time, Pro shots only).
 - Fake engines so everything can be tried for $0.
