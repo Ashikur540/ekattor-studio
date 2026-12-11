@@ -305,6 +305,8 @@ Source: the user's hand-drawn diagram, discussed with the team.
 - The caption uses what the producer already knows (product, occasion, place, shop details like phone and delivery charge) and her caption language from the shop profile.
 - Try-On: not in the MVP. Parked for later.
 - MVP tools: Image, Video, Campaign.
+- **Caption note (Decided 2026-12-11):** tapping "Write a caption" opens a small area in the same panel (not a popup): an optional box "Anything to add?" (example: "free delivery in Dhaka, friendly tone"), language chips pre-picked from her shop (Bangla, English, Mix), then "Write caption · 1 credit".
+- After it is written: the caption sits in a text box she can edit herself for free (no AI runs), with Copy. "Rewrite with a note" sends a new note to the AI and costs credits again (D45).
 
 ### D37. Pick the tool first, then upload
 **Status:** Decided (2026-12-10). Closes the open question in D22.
@@ -343,7 +345,7 @@ Source: the user's hand-drawn diagram, discussed with the team.
 - All text (name, price, offer, phone, logo) is drawn by our code as a separate layer on top of the picture or video. Never painted by the AI. Why: AI breaks Bangla letters and can get the price wrong; a separate layer also makes text changes free (D3).
 - **Principle (user):** after the result she can only tweak the version that is ready. No full editor. Same rule for Image, Video, audio and Campaign. Keep the code simple and still give her some freedom.
 - Tweak list (all free, no AI, just a re-render):
-  - Text: edit the words, pick from 3 to 4 fonts, smaller / bigger, pick a position from a few presets (top, middle, bottom).
+  - Text: edit the words, pick from 3 to 4 fonts, size slider. ~~Position presets (top, middle, bottom)~~ removed by D56: the AI already places text where it looks best.
   - "+ Add text": add one new text line (for example a price the result does not have), with the same font, size, position and color options. (Decided 2026-12-10)
   - Colors: text and badge color from her shop colors plus a few ready gradients.
   - Video: the same text tweaks, swap music from a short list, music on/off, ending card on/off.
@@ -394,14 +396,14 @@ Source: the user's hand-drawn diagram, discussed with the team.
 - Optional: logo, product types (chips shown after tapping a category), shop phone for posters, shop colors, caption language, delivery charge, cash on delivery. Can be skipped and are asked later, the first time they are needed (example: shop phone the first time a caption or poster text needs it).
 - Shop colors: if she uploads a logo, our code picks its 2 main colors (no AI, free). She can change them.
 - Onboarding makes only her first shop. More shops later from settings (PRODUCT.md: unlimited shops / brand kits).
-- Ends with free trial credits (PRODUCT.md: 25 credits once, watermark). Exact number parked with prices (D2).
+- ~~Ends with free trial credits.~~ No free trial planned for now (D53).
 
 ### D49. Dashboard
 **Status:** Decided (2026-12-10), including the 4 checklist items: Create your shop, Make your first image, Add your logo and shop phone, Make your first video. The checklist hides when done and can be closed earlier. Layout like Zeely's Home (D26): sidebar + big tool cards. On a phone the sidebar becomes a bottom bar.
 - **Next steps (first visits):** a short "Get started" checklist. Replaces the "go straight into the first image" idea: after onboarding she lands on the dashboard, and the first checklist item is "Make your first image".
 - **Tools:** big cards for Make an image, Make a video, Campaign (D37).
 - **Past work:** recent posts with "Use again" (D11), link to all posts.
-- **Credits and plan:** credits left, plan name (Free trial, Starter...), when plan credits reset, top-up credits and their expiry (PRODUCT.md: plan credits reset monthly, top-ups last 6 months), Recharge button. Trial shows that results have a watermark.
+- **Credits and plan:** credits left, plan name (Starter, Pro...; no free trial, D53), when plan credits reset, top-up credits and their expiry (PRODUCT.md: plan credits reset monthly, top-ups last 6 months), Recharge button. ~~Trial shows that results have a watermark.~~ (no free trial, D53)
 - Left out from Zeely: competitor spy, Meta campaigns, avatar galleries.
 
 ### D50. Where plan v3 is now out of date
@@ -409,3 +411,94 @@ Source: the user's hand-drawn diagram, discussed with the team.
 - Plan v3 "AI edit: free 3 times per item, then 2 credits" -> replaced by D45 (every AI change costs credits, shown on the button).
 - Plan v3 / PRODUCT.md "Failed job: all credits back" -> replaced by D31 (producer credits never back; generation credits all back if the provider charged us nothing, half if it did).
 - Still valid from plan v3 (not discussed yet): daily limits per plan (AI images per day, jobs at once, longest video, files kept: trial 30 days, paid 180 days), monthly AI budget with alerts, per-user cost check. The dashboard (D49) can show the daily limit next to credits.
+
+### D51. Onboarding "What do you sell?" screen
+**Status:** Decided (2026-12-11). UI for D21/D48.
+- 12 most-picked category tiles on screen, plus "See all 25".
+- A search box on top that understands everyday words: each category has a word list (saree, panjabi, three-piece -> Clothing; attar -> Perfume; common Banglish spellings too). No AI.
+- No match: "+ Add 'her words' as my own" (the "Other" from D19, goes to the admin's monthly report).
+- Product types show as chips only after she taps a category.
+- **"+ Add your own" (clarified 2026-12-11):** her words are saved only in her own shop profile, as an "Other" category with her text (trimmed, 2 to 40 characters). Nothing is added to the shared category list. Her uploads with it use the general "Other" questions, and her words are just a hint in her own prompts, so rubbish text only affects her own results. Admin sees these words in the monthly report (D21) and adds a real category by hand when many sellers type the same thing. Helper text under the box: "Only for your shop."
+- Picked from 3 versions (tiles + search, type first, big groups). Why: one tap for most sellers, search for the rest.
+
+### D52. Onboarding "Where your details go" preview
+**Status:** Decided (2026-12-11). UI for D48 steps 2 and 4.
+- One neutral preview for every category, no sample product photos (making and maintaining one per category is work for a screen seen once).
+- The product area is an empty dashed box saying "Your product photo goes here", so she does not think every post will look like this.
+- Her real details are drawn on it live as she types (logo, shop name, phone, cash on delivery), with small labels pointing at each.
+- Title "Where your details go", and a line under it: "Every post gets a new photo and design. Only these details stay the same."
+
+### D53. No free trial for now
+**Status:** Decided (2026-12-11)
+- No free trial credits and no watermark plan are planned yet. Do not show "Free trial" anywhere in the UI. (Plan v3 and PRODUCT.md still mention a 25 credit trial; that is out of date, see D50.)
+- Sidebar bottom shows her plan instead: plan name, credits left, when they reset. It can also show a short video tutorial, or what the next plan adds (an upgrade nudge). Only real, planned things.
+- Placement (Decided 2026-12-11): this plan box is pinned to the very bottom of the sidebar, with empty space between the menu and it. The menu stays at the top.
+
+### D54. Product name and details on the upload screen
+**Status:** Decided (2026-12-11)
+- Upload screen gets "Product name" (optional, short). The AI cannot read the real name reliably from a photo, and the name is used in text on the post and in captions.
+- "About this product" (optional): price, size, what makes it special, in her own words. Shown closed as "+ Add product details" so the form stays short.
+- Not Zeely's long product form (niche, value proposition, pain points, purchase triggers). Too much for our sellers.
+- "Use again" from history fills these back in (D11).
+
+### D55. Waiting for questions, and the step 2 summary
+**Status:** Decided (2026-12-11)
+- After "Next", there is no separate loading screen. Step 2 opens right away; the questions area shows grey placeholder rows (skeleton) with "Preparing your questions...", then the real questions appear in the same place.
+- The right column on step 2 is a summary of what she chose in step 1 (photo, product name, category, occasion, place), titled "From step 1", with "Edit" to go back.
+
+### D56. Editing text on the result: layers
+**Status:** Decided (2026-12-11). Updates the tweak list in D42.
+- No position presets. The AI already places text where it looks best.
+- The right panel lists the text layers on the post: product name, offer, price, phone, logo. Each layer: show/hide, and tap to open its edit box (words, font, size slider or - / +, color from shop colors).
+- Tapping a text on the preview opens that same layer in the panel.
+- Video uses the same layer panel, plus Music and Ending tabs.
+
+### D57. Show cost only where there is a cost
+**Status:** Decided (2026-12-11)
+- No "Free" or "No credits" labels anywhere (layers panel, caption edit box, and so on). Free is the normal case, so we do not say it.
+- Only places that cost something say so, on the button itself, for example "Write caption · 1 credit", "Generate · 9 credits".
+
+### D58. Visual direction: plain but premium
+**Status:** Decided (2026-12-11). Brand color: Bright navy (see below).
+- Plain colors, not gradients. White and soft grays, plus one brand color used only for what she acts on: main button, selected chip, current step, focus.
+- Feel: calm and premium like Shopify admin and Zeely, not "AI tool" looking (no purple-blue AI gradient, no glow, no cream plus terracotta).
+- Gradients only in a few special places: empty screen illustrations, maybe the upgrade card. Not on normal buttons (proposal: a gradient button looks like every AI tool; the premium feel comes from crisp borders, soft layered shadows and good spacing instead).
+- Why plain: her photos and posts are the colorful part; a calm UI makes them stand out.
+- Not black and white like Zeely: Zeely's UI is black and white because its logo is. Our UI color must come from our own brand and logo the same way. (Decided 2026-12-11)
+- No green: Helpxon, another product of ours, already uses green. Bottle green, Ink and Jamun in color-options.html were all rejected. (Decided 2026-12-11)
+- **Brand color: Bright navy `#2340A8`** (Decided 2026-12-11). Hover `#1C3490`, soft tint `#E8EDFA` (current step, selected sidebar item), text on it white. Picked from navy-shades.html after the color board (color-board.html). Rejected on the way: bottle green, ink, jamun, marigold, deep blue.
+- Neutrals: page `#FAFAFB`, cards and sidebar `#FFFFFF`, borders `#E8EAEE` / `#D2D6DD`, text `#191B20` / `#545862` / `#676B75`. Page and sidebar stay white like Zeely, not gray.
+- Warmth comes from pictures (her photos, Bangladeshi examples on Home and tips), not from the UI.
+- **Fonts (Decided 2026-12-11):** Plus Jakarta Sans for English, Noto Sans Bengali for Bangla (option B in fonts.html). Jakarta is friendly and premium; Noto Bangla renders joined letters cleanly. These are the app's UI fonts; the fonts offered for text on her posts (D56) are a separate list.
+- The old DESIGN.md (Alpana, cream and terracotta) is replaced by this direction. It will be rewritten once the brand color and fonts are picked.
+
+### D59. "Library" for past work
+**Status:** Decided (2026-12-11)
+- The sidebar item for everything she has made (images, videos, campaigns) is called "Library", not "My posts". A video or campaign is not a "post". Same page as D11 history, with "Use again".
+
+### D60. Figma: desktop only, in 3 parts
+**Status:** Decided (2026-12-11)
+- Screens go into Figma file "Ekattor Studio" at desktop size (1440 wide). No phone versions for now.
+- Link: https://www.figma.com/design/48KBqKKolimZvuYkjLmeFC/Ekattor-Studio (pages: Design system, Onboarding, Image, Video).
+- Order: Design system page first (variables, text styles, ~8 components), then Onboarding, Image, Video. Campaign later.
+- Review after each part before the next one.
+
+### D61. Copy: name the thing she makes, not "post"
+**Status:** Decided (2026-12-11)
+- "Post" made it sound like we publish to Facebook for her. We do not; she makes things here and uses them herself.
+- Use the real thing: image, video, campaign. For all of them together: "your work" and "Library". "Post" stays only for the Facebook kind (for example the "Facebook feed" place chip).
+- "Post on" becomes "Where will you use it?". Keep "Recharge" (familiar from mobile recharge).
+- Full rewritten copy for onboarding, Home and upload was reviewed in chat (copywriting skill): plain words, every line says what she gets.
+
+### D62. Real pictures and Hugeicons
+**Status:** Decided (2026-12-11)
+- Product pictures in the designs are made with Figma AI (generate_image, uses Figma AI credits), not pastel placeholder boxes. Placeholder shapes made the screens feel like an AI template.
+- Icons come from Hugeicons free set (stroke rounded, MIT license, package @hugeicons/core-free-icons), replacing the hand-written outline icons.
+- Sidebar tutorial link becomes a small video thumbnail with play button, title "Make your first image" and "1 min".
+- Onboarding to be redone as a split screen: form on one side, brand panel with real product images on the other. Bigger, bolder titles; fewer boxes and borders.
+
+### D63. Account row and menu in the sidebar
+**Status:** Decided (2026-12-11)
+- Sidebar bottom gets an account row: her shop logo (or the first letter of the shop name), shop name and login phone number.
+- Clicking it opens a small menu: Your account, Plan and billing, Help and tutorials, Log out.
+- The plan box drops the "Pro adds HD quality..." line to make room. The Home page no longer has its own Credits card; the sidebar plan box already shows credits on every page.
