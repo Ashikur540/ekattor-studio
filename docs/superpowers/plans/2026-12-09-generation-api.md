@@ -4,13 +4,15 @@
 
 **Goal:** Build the FastAPI backend for the director flow: photo + words in → questions → (check image) → plan → final image or video → edits.
 
-**Architecture:** FastAPI answers at once and saves orders in SQLite. Celery workers (waiting lines in Redis) do all slow work: OpenRouter calls for the director and images, FFmpeg for Standard video, ComfyUI for Pro video. React polls `GET /api/orders/{id}`.
+**Architecture:** FastAPI answers at once and saves orders in PostgreSQL. Celery workers (waiting lines in Redis) do all slow work: OpenRouter calls for the director and images, FFmpeg for Standard video, ComfyUI for Pro video. React polls `GET /api/orders/{id}`.
 
-**Tech Stack:** Python 3.12, FastAPI, SQLModel (SQLite), Celery + Redis, httpx, Pillow, FFmpeg, ComfyUI, pytest.
+**Tech Stack:** Python 3.12, FastAPI, SQLModel (PostgreSQL 17, psycopg), Celery + Redis, httpx, Pillow, FFmpeg, ComfyUI, pytest.
 
 **Spec:** [docs/superpowers/specs/2026-12-09-generation-api-design.md](../specs/2026-12-09-generation-api-design.md) — read it first. Section numbers below (like "spec 7.3") point into it.
 
 > **Update 2026-12-09:** the old template code (`app/`, `templates/`, `static/guide.html`, `run.sh`) was **deleted before the build started**, so the owner can watch the new code grow. Every "Modify" or "Rewrite" below means "create a new file". Where a task reuses old code (fonts in Task 1, `text_image` in Task 6, `DemoEngine`, `join`, `add_music` in Task 8), read it with `git show 9ae1f56:<path>`. Task 12's delete step is already done.
+
+> **Update 2026-12-10:** the database is **PostgreSQL 17** (`brew install postgresql@17`), not SQLite. Databases: `ekattor` (dev) and `ekattor_test` (tests; emptied before every test).
 
 ## Global Constraints
 
@@ -24,6 +26,8 @@
 - Credit formula: `ceil(cost_usd * CREDIT_MARGIN / CREDIT_VALUE_USD)`. Defaults: `CREDIT_VALUE_USD=0.008`, `CREDIT_MARGIN=3`, `LOCAL_VIDEO_COST_PER_SECOND=0.01`, `DIRECTOR_CALLS=4`, `DIRECTOR_AVG_TOKENS=3000`.
 - Celery: queue `ai` (concurrency 4), queue `video` (concurrency 1, Pro results only).
 - Fake mode (`DIRECTOR_ENGINE=fake`, `IMAGE_ENGINE=fake`, `VIDEO_ENGINE=demo`) must run the whole flow for $0. All automated tests use fake mode. No test may call OpenRouter or ComfyUI for real.
+- Tests use the PostgreSQL database `ekattor_test` only. `tests/conftest.py` empties it before every test and refuses any URL that does not end in `_test`.
+- After each card: write `docs/learning/task-NN-<name>.md` in the layout of `docs/learning/task-01-install-libraries-and-redis.md`, then close the card on the kanban board.
 - `OPENROUTER_API_KEY` lives only in `.env`. `.env` is never committed.
 - This folder is not a git repository yet. Commit steps apply only if the owner runs `git init` first; otherwise skip them.
 
@@ -44,7 +48,7 @@
 | `requirements.txt` | change | add new libraries |
 | `.env.example` | new | all settings with example values |
 | `app/config.py` | rewrite | settings from `.env` (pydantic-settings) |
-| `app/db.py` | new | SQLite engine and session |
+| `app/db.py` | new | PostgreSQL engine and session |
 | `app/models.py` | new | `Order`, `File`, `VersionFile` tables |
 | `app/order_flow.py` | new | the state machine |
 | `app/services/openrouter.py` | new | the only file that calls OpenRouter |
@@ -83,15 +87,15 @@ Old files removed in Task 12: `app/jobs.py`, `app/services/template_store.py`, `
   - `OPENROUTER_API_KEY: str = ""`, `DIRECTOR_MODEL: str = ""`, `IMAGE_MODEL: str = ""`
   - `DIRECTOR_ENGINE: str = "fake"`, `IMAGE_ENGINE: str = "fake"`, `VIDEO_ENGINE: str = "demo"`
   - `COMFYUI_URL: str = "http://127.0.0.1:8188"`, `REDIS_URL: str = "redis://localhost:6379/0"`
-  - `DATABASE_URL: str = "sqlite:///storage/studio.db"`, `STORAGE_DIR: Path = PROJECT_DIR / "storage"`
+  - `DATABASE_URL: str = "postgresql+psycopg://localhost/ekattor"`, `TEST_DATABASE_URL: str = "postgresql+psycopg://localhost/ekattor_test"`, `STORAGE_DIR: Path = PROJECT_DIR / "storage"`
   - `FRONTEND_ORIGINS: list[str] = ["http://localhost:5173"]`
   - `CREDIT_VALUE_USD: float = 0.008`, `CREDIT_MARGIN: float = 3`, `LOCAL_VIDEO_COST_PER_SECOND: float = 0.01`, `DIRECTOR_CALLS: int = 4`, `DIRECTOR_AVG_TOKENS: int = 3000`
   - `VIDEO_WIDTH: int = 448`, `VIDEO_HEIGHT: int = 768` (9:16, multiples of 32 for LTX), `FPS: int = 24`
   - `FONT_ENGLISH`, `FONT_BANGLA`: same paths as today's `config.py`
   - `PROJECT_DIR`, `PROMPTS_DIR`, `WORKFLOWS_DIR` as module constants
-- Produces: `tests/conftest.py` fixture `test_settings` (autouse): points `DATABASE_URL` to a temp SQLite file and `STORAGE_DIR` to `tmp_path`, forces fake engines.
+- Produces: `tests/conftest.py` fixture `test_settings` (autouse): points `DATABASE_URL` to `TEST_DATABASE_URL` (must end in `_test`), drops and re-creates all tables, points `STORAGE_DIR` to `tmp_path`, forces fake engines.
 
-- [ ] **Step 1:** Add to `requirements.txt`: `sqlmodel`, `pydantic-settings`, `celery[redis]`, `httpx`, `pytest`. Run `uv pip install -r requirements.txt --python .venv/bin/python` (this `.venv` was made with uv and has no pip). Expected: installs with no error.
+- [ ] **Step 1:** Add to `requirements.txt`: `sqlmodel`, `psycopg[binary]`, `pydantic-settings`, `celery[redis]`, `httpx`, `pytest`. Run `uv pip install -r requirements.txt --python .venv/bin/python` (this `.venv` was made with uv and has no pip). Expected: installs with no error.
 - [ ] **Step 2:** Run `brew install redis`. Expected: `redis-server --version` prints a version.
 - [ ] **Step 3: Write the failing test** `tests/test_config.py::test_defaults_are_fake_and_free`: assert `settings.DIRECTOR_ENGINE == "fake"`, `settings.IMAGE_ENGINE == "fake"`, `settings.VIDEO_ENGINE == "demo"`, `settings.CREDIT_VALUE_USD == 0.008`, `settings.VIDEO_WIDTH % 32 == 0 and settings.VIDEO_HEIGHT % 32 == 0`.
 - [ ] **Step 4:** Run `.venv/bin/pytest tests/test_config.py -v`. Expected: FAIL (no `settings`).
@@ -105,20 +109,22 @@ Note: the old code still imports `config.VIDEO_ENGINE` etc. Keep those old names
 
 ### Task 2: Database tables
 
+**Setup (once):** `brew install postgresql@17`, `brew services start postgresql@17`, then `createdb ekattor` and `createdb ekattor_test` (tools are in `/opt/homebrew/opt/postgresql@17/bin/`).
+
 **Files:**
 - Create: `app/db.py`, `app/models.py`, `tests/test_models.py`
 
 **Interfaces:**
-- Produces: `app.db.engine`, `app.db.create_tables() -> None`, `app.db.get_session()` (FastAPI dependency, yields `Session`), `app.db.new_session() -> Session` (for workers). SQLite with `check_same_thread=False` and `PRAGMA journal_mode=WAL` (two programs write at once).
+- Produces: `app.db.get_engine()`, `app.db.create_tables() -> None`, `app.db.get_session()` (FastAPI dependency, yields `Session`), `app.db.new_session() -> Session` (for workers). PostgreSQL via psycopg. Table name `orders`. JSON fields use `JSONB`.
 - Produces in `app/models.py` (SQLModel, `table=True`), fields exactly as spec 7.1 and 7.2:
-  - `Order`: `id: str` (primary key, default `uuid4().hex[:8]`), `owner_id: str | None`, `output_type: str`, `quality: str | None`, `description: str`, `status: str = "asking"`, `busy: bool = False`, `step_text: str = ""`, `progress: int = 0`, `error: str | None`, `questions: list = []` (JSON column), `answers: dict = {}` (JSON), `plan: dict | None` (JSON), `current_version: int = 0`, `estimated_credits: int = 0`, `real_cost_usd: float = 0`, `created_at`, `updated_at: datetime`
+  - `Order`: `id: str` (primary key, default `uuid4().hex[:8]`), `owner_id: str | None`, `output_type: str`, `quality: str | None`, `description: str`, `status: str = "asking"`, `busy: bool = False`, `step_text: str = ""`, `progress: int = 0`, `error: str | None`, `questions: list` (JSONB, `default_factory=list`), `answers: dict` (JSONB, `default_factory=dict`), `plan: dict | None` (JSONB), `current_version: int = 0`, `estimated_credits: int = 0`, `real_cost_usd: float = 0`, `created_at`, `updated_at: datetime`
   - `File`: `id: int` (auto), `order_id: str` (foreign key), `kind: str`, `path: str`, `approved: bool = False`, `note: str | None`, `fingerprint: str | None` (index), `cost_usd: float = 0`
   - `VersionFile`: `order_id: str`, `version: int`, `file_id: int` (composite primary key)
   - `Order.set_progress(step_text: str, progress: int) -> None` helper.
 
 - [ ] **Step 1: Write failing tests:** `test_order_saves_and_loads_json_fields` (save an order with `questions=[{"id":"q1"}]`, `answers={"q1":"x"}`, load in a new session, assert equal); `test_order_id_is_8_chars`.
 - [ ] **Step 2:** Run `.venv/bin/pytest tests/test_models.py -v`. Expected: FAIL (import error).
-- [ ] **Step 3:** Implement `app/db.py` and `app/models.py`. Use `sa_column=Column(JSON)` for JSON fields.
+- [ ] **Step 3:** Implement `app/db.py` and `app/models.py`. Use `sa_column=Column(JSONB)` (from `sqlalchemy.dialects.postgresql`) for JSON fields. Table names: `orders`, `files`, `version_files` (`__tablename__`).
 - [ ] **Step 4:** Run tests. Expected: PASS.
 - [ ] **Step 5:** Commit: `feat: order and file tables`.
 
@@ -396,7 +402,7 @@ Note: the old code still imports `config.VIDEO_ENGINE` etc. Keep those old names
 
 - [ ] **Step 1:** Delete the old files. Run `grep -rn "jobs\|template_store\|prompt_builder\|reel_maker" app tests`. Expected: no matches.
 - [ ] **Step 2:** Run `.venv/bin/pytest -v`. Expected: all PASS.
-- [ ] **Step 3:** Write `dev.sh`: starts `redis-server`, the two Celery workers (`-Q ai --concurrency 4`, `-Q video --concurrency 1`) and uvicorn with `--reload`; stops all of them on Ctrl+C (`trap 'kill 0' EXIT`). ComfyUI is started by hand (only needed for Pro).
+- [ ] **Step 3:** Write `dev.sh`: checks PostgreSQL is running (`pg_isready`; it is a brew service), starts `redis-server` if it is not already running, the two Celery workers (`-Q ai --concurrency 4`, `-Q video --concurrency 1`) and uvicorn with `--reload`; stops all of them on Ctrl+C (`trap 'kill 0' EXIT`). ComfyUI is started by hand (only needed for Pro).
 - [ ] **Step 4: Fake run by hand.** `./dev.sh`, open `http://127.0.0.1:8000/docs`, run the full `video_ad` Standard flow with `static/sample-attar.png`. Expected: status reaches `done`, the video plays.
 - [ ] **Step 5: Real run by hand (costs a few cents).** Put the real key and models in `.env`, set `DIRECTOR_ENGINE=openrouter`, `IMAGE_ENGINE=openrouter`, run one `image_ad` order. Expected: 5–8 sensible questions; plan text in plain words; final image keeps the real bottle; `real_cost_usd` > 0 and close to the estimate.
 - [ ] **Step 6:** Update `README.md` (how to start, the 5 programs) and `docs/LEARNING_GUIDE.md`.
