@@ -249,7 +249,7 @@ Decisions behind this file live in decision-log.md (D57, D58). The old "Alpana" 
 ## Components
 
 ### Buttons
-- **Primary:** navy, white text, raised shadow. One per screen area. If the action costs credits, the cost sits inside the button after a thin divider: "Next | 1 credit".
+- **Primary:** navy, white text, raised shadow. One per screen area. If the action costs **extra** credits (outside the total), the cost sits inside the button after a thin divider: "Change | 2 more credits". Next, See preview and Generate show no number; the total shows once on the upload screen (D69).
 - **Secondary:** white with a gray border. For Back, See plans, Download.
 - **Disabled:** gray fill, hint text, no shadow.
 - Free actions show no "Free" label (D57).
@@ -279,7 +279,7 @@ Decisions behind this file live in decision-log.md (D57, D58). The old "Alpana" 
 
 ### Do:
 - Keep pages white and quiet; let her photo be the hero.
-- Show the credit cost on the button that spends it.
+- Show the total cost once, on the upload screen. Show a cost on a button only when it adds extra credits (D69).
 - Write in simple words; Bangla and English both look right.
 - Give every state a design: hover, focus, disabled, loading, empty, error.
 

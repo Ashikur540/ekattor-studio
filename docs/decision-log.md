@@ -21,7 +21,7 @@ Try-on price (5 vs 8), HD photo, number of results per generate: all later.
 **Status:** Decided
 - Anything that runs AI again costs credits: regenerate, "make new ones", edit by prompt, new background, change one area.
 - Small adjustments after the result are free, because no AI runs: text, price, font, colors, entrance/exit animation, music, crop, re-layout.
-- The cost is shown on the button before the tap.
+- The cost is shown on the button before the tap. (Changed by D69: the total shows once on the upload screen; buttons show a number only for extra cost.)
 - Proposal (to confirm when we design editing): two clear buttons, "Adjust · free" and "Change with AI · credits". The prototype's single "Change something · Free" mixes both.
 
 ### D4. Too many questions
@@ -251,7 +251,7 @@ Source: the user's hand-drawn diagram, discussed with the team.
 **Status:** Decided (2026-12-10)
 - **Charging (user's decision):** the producer step takes credits from her account when it runs. Generate takes the rest. The total she sees includes both. We do not absorb the producer cost.
 - Why (user): it is part of the service, needed to make a good result. The producer will be refined over time, so it is worth its tokens.
-- Follows from D3 (cost shown before the tap): the button that starts the producer shows its cost, for example "Next · 1 credit". (Proposal, Open)
+- Follows from D3 (cost shown before the tap): the button that starts the producer shows its cost, for example "Next · 1 credit". (Replaced by D69: Next shows no number; the 1 credit is part of the total on the upload screen.)
 - **Producer failure (Decided):** no refund for the producer step. It tries up to 2 times; after 2 failures the fallback question set (D29) is shown and generation goes on with her answers. The producer cost is taken either way. Our job is to keep failures low.
 - **Low balance (Decided):** if her balance is less than the full job, warn her before the producer runs, in simple words: "This job needs about 11 credits, you have 2. Recharge first." with a Recharge button.
 - **Final generation gives no output at all (Decided):** at least half of the generation credits come back. The producer credits do not.
@@ -286,12 +286,12 @@ Source: the user's hand-drawn diagram, discussed with the team.
 ### D34. The upload screen (before the producer)
 **Status:** Decided (2026-12-10)
 - Inputs, in order: product photo (or "Use again" from recent posts), her own text (optional), category (from the shop, can change), occasion chips (D33), "Post on" chips (D9, last place pre-picked).
-- Button: "Next · 1 credit" (cost shown before the tap, D31). Low balance warning before it runs (D31).
+- Button: "Next". The total cost shows above it (D69). Inputs also include Quality and Length for video (D67). Low balance warning before it runs (D31).
 - The producer gets: photo + her text + category + occasion + place. It asks only what is left: scene, style, offer, extra angle photos for video, ad headline and button for ad places.
 - "Post on" stays before the producer because it changes what the producer asks (ad fields, vertical shape, video length).
 
 ### D35. Extra angle photos for video
-**Status:** Decided (2026-12-10)
+**Status:** Decided (2026-12-10). Replaced by D64 (1 photo at the start, the director asks for angles).
 - Video: the upload screen takes up to 4 photos from the start, with a tip "More angles = better video (front, back, close-up of the label)". Image: 1 photo.
 - The producer asks for more photos only when really needed. That question always has "Skip, use only my photos". A video from 1 photo is weaker but still works.
 - Why: asking after the producer runs means she may not have the product with her, leaves, and loses the producer credit.
@@ -315,7 +315,7 @@ Source: the user's hand-drawn diagram, discussed with the team.
 
 ### D38. Campaign
 **Status:** Decided (2026-12-10)
-- One upload (up to 4 photos, like Video), occasion, and **several** "Post on" places instead of one.
+- One upload (1 photo since D64), occasion, and **several** "Post on" places instead of one.
 - The producer runs once and asks its questions once for the whole set.
 - Result: one matching item per place, same style so they look like one campaign. Example: Facebook post image, Story image, Reel video, ad image.
 - Total cost before Generate is the sum of all items (D31 rules apply).
@@ -337,7 +337,7 @@ Source: the user's hand-drawn diagram, discussed with the team.
 **Status:** Decided (2026-12-10). From the API design doc (D39, idea 2). Answers part of D25.
 - Standard: AI makes 2 to 3 still scene pictures, FFmpeg adds camera movement (zoom, slide, light shine, fades), text and music. Cheap, about 1 minute.
 - Pro: AI makes a start picture per shot, a video AI turns each into a real moving clip. Expensive, several minutes.
-- She picks on the video upload screen, before the producer, because it changes the questions and the price. Each chip shows its credit estimate and a 3 second sample, so she sees the difference instead of reading it.
+- She picks on the video upload screen, before the producer, because it changes the questions and the price. Each chip shows a 3 second sample (the price shows only in the total, D69), so she sees the difference instead of reading it.
 - Still open from D25: real-photo test of video models, and the "mixed video" idea (could become a cheaper Pro later).
 
 ### D42. Text as a layer, and light tweaks after the result
@@ -359,7 +359,7 @@ Source: the user's hand-drawn diagram, discussed with the team.
 - If the text comes out wrong or broken, she fixes it after the result with the free text tweaks (D42).
 
 ### D44. How many producer questions
-**Status:** Decided (2026-12-10). Updates the "3 to 4" in D27 and D29.
+**Status:** Decided (2026-12-10). Updates the "3 to 4" in D27 and D29. Numbers replaced by D66 (5 to 6).
 - Image: 2 to 4 questions. Video (and Campaign): 2 to 5. The producer asks fewer when it already knows enough.
 - Why: the upload screen already gives photo, her text, category, occasion, place and Standard/Pro (D34, D41). What is left: scene, mood or movement, offer or price if needed, angle photos for video, one product-specific question.
 - The code check (D29) enforces the range. The numbers are settings, tuned from real use.
@@ -371,8 +371,8 @@ Source: the user's hand-drawn diagram, discussed with the team.
 - "Change with AI" remakes only the parts that changed (API doc 7.4). A change that is only text ("make the price bigger") needs no AI and is a free tweak (D42).
 
 ### D46. Plan and preview screen: video only
-**Status:** Decided (2026-12-10). Changes D32 and D40.
-- **Image:** no plan screen. The producer asks its questions, she answers, and the image is made right away. The last button on the questions screen shows the total: "Generate · 10 credits" (D3). If something is off, she fixes it on the result (free tweaks D42, or Change with AI D45).
+**Status:** Decided (2026-12-10). Changes D32 and D40. Updated by D65 (every upgraded photo shown, before and after).
+- **Image:** no plan screen. The producer asks its questions, she answers, and the image is made right away. The last button on the questions screen is "Generate" (no number since D69; the total was shown on the upload screen). If something is off, she fixes it on the result (free tweaks D42, or Change with AI D45).
 - **Video (and Campaign when it has a video):** one extra screen before the costly step, and it is required. It shows two things together:
   1. **The plan as chips** (place and length, scene, movement, occasion, offer), so she understands what kind of video is coming.
   2. **A preview image** made with her real product, in the video's shape and mood, like one frame of the video.
@@ -437,9 +437,10 @@ Source: the user's hand-drawn diagram, discussed with the team.
 ### D54. Product name and details on the upload screen
 **Status:** Decided (2026-12-11)
 - Upload screen gets "Product name" (optional, short). The AI cannot read the real name reliably from a photo, and the name is used in text on the post and in captions.
-- "About this product" (optional): price, size, what makes it special, in her own words. Shown closed as "+ Add product details" so the form stays short.
+- ~~"About this product" (optional): price, size, what makes it special, in her own words. Shown closed as "+ Add product details" so the form stays short.~~ Merged into "Product description" by D72.
 - Not Zeely's long product form (niche, value proposition, pain points, purchase triggers). Too much for our sellers.
 - "Use again" from history fills these back in (D11).
+- **Label (Decided 2026-12-11):** her free text box is called "Product description" (not "Tell us what you want"). It is the only free text box (D72).
 
 ### D55. Waiting for questions, and the step 2 summary
 **Status:** Decided (2026-12-11)
@@ -454,9 +455,9 @@ Source: the user's hand-drawn diagram, discussed with the team.
 - Video uses the same layer panel, plus Music and Ending tabs.
 
 ### D57. Show cost only where there is a cost
-**Status:** Decided (2026-12-11)
+**Status:** Decided (2026-12-11). Narrowed by D69: the total shows once on the upload screen; only extra-cost buttons show a number.
 - No "Free" or "No credits" labels anywhere (layers panel, caption edit box, and so on). Free is the normal case, so we do not say it.
-- Only places that cost something say so, on the button itself, for example "Write caption · 1 credit", "Generate · 9 credits".
+- Only places that cost something say so, on the button itself, for example "Write caption · 1 credit". (Generate shows no number since D69.)
 
 ### D58. Visual direction: plain but premium
 **Status:** Decided (2026-12-11). Brand color: Bright navy (see below).
@@ -502,3 +503,110 @@ Source: the user's hand-drawn diagram, discussed with the team.
 - Sidebar bottom gets an account row: her shop logo (or the first letter of the shop name), shop name and login phone number.
 - Clicking it opens a small menu: Your account, Plan and billing, Help and tutorials, Log out.
 - The plan box drops the "Pro adds HD quality..." line to make room. The Home page no longer has its own Credits card; the sidebar plan box already shows credits on every page.
+
+## 2026-12-11 (flow review)
+
+### D64. One photo at the start, the director asks for angles
+**Status:** Decided (2026-12-11). Changes D35 and the "up to 4" in D37 and D38.
+- Image, Video and Campaign: the upload screen asks for **1 photo**. No extra photo slots and no "more angles" tip.
+- Video (and Campaign with a video place): if the director needs an angle, it asks for that exact angle among its questions. Example: "Add a close-up of the label." She uploads it or taps "Skip, use only my photo".
+- Image (and Campaign with only image places): the director never asks for angle photos.
+- Why (user): most sellers do not know which angle helps. The director knows what the video needs. We assume she has the product with her, so she can take the photo when asked.
+
+### D65. Preview screen: check every upgraded photo, then the look
+**Status:** Decided (2026-12-11). Updates D46.
+- The AI upgrades (cleans, sharpens) every photo she gives, and any of them can change her product. So the preview screen shows **every** photo, before and after the upgrade, side by side.
+- If an upgraded photo looks wrong (color or label changed), she taps "Use my original" for that photo. Free.
+- Below the photos: 1 preview image of the scene and the plan chips (D46), for the look of the video.
+- Showing the upgraded photos costs nothing extra: the upgrade happens anyway.
+- Example screen:
+  ```
+  Check your photos
+  Before      After
+  [front]  →  [front]   ✓
+  [label]  →  [label]   [Use my original]
+
+  How your video will look
+  [ bottle in gold studio ]
+  Reel 10 s · Gold studio · Slow · Eid · 30% off
+
+  [ Change · 2 more credits ]     [ Generate ]
+  ```
+
+### D66. Director asks 5 to 6 questions
+**Status:** Decided (2026-12-11). Replaces the numbers in D44 (Image 2 to 4, Video 2 to 5).
+- Image, Video and Campaign: 5 to 6 questions. Campaign asks them once for the whole set (D38).
+- The code check (D29) enforces the range.
+
+### D67. Video quality and length on the upload screen
+**Status:** Decided (2026-12-11). Adds to D41.
+- Video upload screen: Quality (Standard or Pro) and Length (5 s, 8 s or 10 s). A video is never longer than 10 seconds.
+- The director never asks about length or quality. These change the price, so they must be chosen before the price is shown (D68).
+- Campaign: Quality and Length show only when she ticks a video place. One choice covers every video in the set.
+- Campaign with only image places (for example Facebook post + Meta ad): no Quality, no Length, no angle question, no preview. It works like Image.
+
+### D68. Price list: the total is exact from the start
+**Status:** Decided (2026-12-11). Numbers are still examples (D2).
+- The system does not guess the price. It adds up items from a fixed price list. Example:
+
+  | Item | Credits (example) |
+  |---|---|
+  | Director (questions) | 1 |
+  | Preview (video only) | 2 |
+  | Image | 10 |
+  | Video Standard 5 s / 8 s / 10 s | 10 / 13 / 15 |
+  | Video Pro 10 s | 60 |
+
+- Example: Campaign, Facebook post + Reel, Standard, 10 s = 1 + 2 + 10 + 15 = 28 credits.
+- Rule: everything that changes the price (tool, places, quality, length) is picked on the upload screen. The director's questions change only the look, never the price. So the total she sees at the start does not change.
+- Our real cost from the AI provider can change (for example a retry). We pay that difference, not her.
+- Only extra actions add to the total: Change on the preview screen, Change with AI, caption.
+
+### D69. Where the credit cost shows
+**Status:** Decided (2026-12-11). Changes D3, D31, D34, D46 and D57 ("cost on every button").
+- Why (user): showing credits many times makes the customer afraid she is paying again and again.
+- The **total** shows **once**, at the bottom of the upload screen, for example "This video costs 18 credits". It updates when she changes a choice. In Campaign: "You will get 1 image + 1 video · 28 credits".
+- Next, See preview and Generate show **no number**. Credits still go out at those points (Next: director, See preview: preview, Generate: the rest), but she already agreed to them in the total.
+- A number shows again **only for extra cost**, on that button: "Change · 2 more credits", "Write caption · 1 credit", "Change with AI · 3 credits".
+- Change on the preview screen asks once: "Changing the plan costs 2 more credits. Your total becomes 20." with [Cancel] [Change].
+- Her balance shows small in the top corner and goes down quietly. No popup each time.
+- The dashboard tool card may show a hint: "Video · from 18 credits".
+- Low balance (D31) is checked against the full total before Next.
+
+### D70. Campaign place cards
+**Status:** Decided (2026-12-11). UI for D38.
+- "Where will you use it?" (D61) shows each place as a card she can tick. Each card has: a small shape picture (square, tall, wide), "Image" or "Video", and one short line.
+  ```
+  [✓] Facebook post  ▢ square  Image  For your page
+  [✓] Reel           ▯ tall    Video  Short video, new people see it
+  [ ] Story          ▯ tall    Image  Shows for 24 hours
+  [ ] Meta ad        ▢ square  Image  You pay Meta to show it
+  ```
+- Places (from D9): Facebook post, Instagram post, Story, Reel, TikTok, Facebook cover / YouTube, Meta ad, Google ad.
+- She gets one result for each ticked place. The number is up to her.
+- Image and Video use the same cards, but she can tick only one.
+
+### D71. Waiting, drafts and partial failure
+**Status:** Decided (2026-12-11)
+- **Pro video wait:** Pro takes several minutes. She can leave the screen. She gets a notification when the video is ready.
+- **Drafts:** if she leaves in the middle (for example after the questions), her work is saved as a draft. When she comes back, she does not pay again for steps she already paid for.
+- **Campaign partial failure:** if one item fails and the others work, only the failed item's credits come back, with the D31 rules.
+
+### D72. Upload screen: the full list
+**Status:** Decided (2026-12-11). Collects D21, D33, D34, D54, D64, D67, D68, D69, D70 in one place.
+- "About this product" (D54) and her free text (D34) are merged into **one** box: "Product description". It holds anything she wants to say: price, size, what is special, the offer. Example: "12 ml, ৳450, long-lasting, no alcohol. Eid offer 30% off." Shown closed as "+ Add product description" so the form stays short.
+- Fields, in order:
+
+  | # | Field | Required? | From |
+  |---|---|---|---|
+  | 1 | Product photo (1 photo) | Yes | D64 |
+  | 2 | Product name | Optional | D54 |
+  | 3 | Product description, closed behind "+ Add product description" | Optional | D54, this decision |
+  | 4 | Category, pre-picked from the shop | Yes, can change | D21 |
+  | 5 | Occasion, festival pre-picked when 3 weeks away or less | Yes, can change | D33 |
+  | 6 | Where will you use it (place cards) | Yes | D70 |
+  | 7 | Quality: Standard / Pro (video only) | Yes | D67 |
+  | 8 | Length: 5 / 8 / 10 s (video only) | Yes | D67 |
+  | 9 | Total cost line, then "Next" | — | D68, D69 |
+
+- Campaign shows 7 and 8 only when a video place is ticked (D67).
