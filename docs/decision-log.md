@@ -610,3 +610,26 @@ Source: the user's hand-drawn diagram, discussed with the team.
   | 9 | Total cost line, then "Next" | — | D68, D69 |
 
 - Campaign shows 7 and 8 only when a video place is ticked (D67).
+
+### D73. Build scope: what waits until later
+**Status:** Decided (2026-12-12)
+- **Later (no card now):** free tweaks on the result (D42, D56), refunds and "credits returned" (D31), listing orders for drafts and Library (needs login), notification when a Pro video is ready (D71).
+- **Credit prices:** all prices, including "Change with AI", are set only after the models for every job are chosen. Until then the price list holds example numbers.
+- **Occasion:** for now the first chip, "Regular day", is always pre-picked. No festival auto-pick and no festival date list yet (D33 waits).
+
+### D74. Models: a cheap test set and a production set, all in .env
+**Status:** Decided (2026-12-12). Prices from model-lab runs (2–4 Dec 2026) and the OpenRouter list (12 Dec 2026), at ৳122 per $.
+- Every model is a setting in `.env`, one per job, so the owner can change a model without touching code.
+- **Test set (now, lowest cost):**
+
+  | Job | Setting | Model | Cost |
+  |---|---|---|---|
+  | Director | `DIRECTOR_MODEL` | `google/gemini-3.1-flash-lite` | about ৳0.6 per order |
+  | Image, preview, scenes | `IMAGE_MODEL`, `IMAGE_API=images` | `black-forest-labs/flux-3-image-klein` | ৳1.7 per image |
+  | Photo upgrade | `UPGRADE_MODEL` (empty = same as image) | same as image | ৳1.7 |
+  | Pro video | `VIDEO_ENGINE=comfyui` | LTX-Video on the owner's Mac | ৳0 (Mac power only) |
+
+  Test cost per order: image about ৳2.3, Standard 10 s about ৳7.4, Pro (Mac) about ৳5.7. Fake mode stays ৳0 for code tests.
+- **Production set (later, after a test on 4–5 real seller photos):** director `google/gemini-3.8-flash` (backup `anthropic/claude-haiku-5.5`), images `google/gemini-3.1-flash-lite-image` with `IMAGE_API=chat` (backup `bytedance-seed/seedream-5-5`), Pro video `x-ai/grok-imagine-video-1.5-lite` (needs an OpenRouter video engine, later).
+- **Never use** `qwen/qwen-image-2.1-turbo`: in the attar test it turned the yellow oil into clear glass.
+- Flux Klein left small smudge marks on the glass. Fine for tests, not for customers.

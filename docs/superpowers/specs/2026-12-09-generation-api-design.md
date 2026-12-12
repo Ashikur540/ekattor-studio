@@ -459,8 +459,12 @@ With `CREDIT_MARGIN = 3` and `CREDIT_VALUE_USD = 0.008`: 0.16 × 3 ÷ 0.008 = **
 | Setting | Example | Meaning |
 |---|---|---|
 | `OPENROUTER_API_KEY` | `sk-or-v1-...` | Secret key. Never put it in code or git. |
-| `DIRECTOR_MODEL` | picked from model-lab results | Vision + JSON model |
-| `IMAGE_MODEL` | picked from model-lab results | Image edit model |
+| `DIRECTOR_MODEL` | `google/gemini-3.1-flash-lite` (test) | Vision + JSON model (D74) |
+| `IMAGE_MODEL` | `black-forest-labs/flux-3-image-klein` (test) | Image edit model: final image, preview, scenes (D74) |
+| `IMAGE_API` | `images` or `chat` | Which OpenRouter address the image model uses: `/images` (Flux, Seedream) or `/chat/completions` (Gemini) |
+| `UPGRADE_MODEL`, `UPGRADE_API` | empty | Photo upgrade model. Empty = same as `IMAGE_MODEL` / `IMAGE_API` |
+| `VIDEO_MODEL` | empty | For a future OpenRouter video engine (for example `x-ai/grok-imagine-video-1.5-lite`) |
+| `COMFYUI_WORKFLOW` | `ltx_image_to_video.json` | Which workflow file in `workflows/` ComfyUI runs |
 | `DIRECTOR_ENGINE` | `openrouter` or `fake` | |
 | `IMAGE_ENGINE` | `openrouter` or `fake` | |
 | `VIDEO_ENGINE` | `comfyui`, `demo`, later `fal` | Pro video only |

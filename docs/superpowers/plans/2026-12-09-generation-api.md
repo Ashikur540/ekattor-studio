@@ -28,6 +28,9 @@
 - Text on images/videos is drawn by our code (Pillow), never by the AI.
 - Video: 9:16 tall. Standard = 2 scene pictures for 5 s, 3 for 8 or 10 s. Pro = 1 shot of 5 s, 2 shots of 4 s, or 2 shots of 5 s.
 - Credits come from a **fixed price list** (D68), not from an estimate per order. Example values (D2 still open): director 1, preview 2, preview change 2, image 10, video standard 5/8/10 s = 10/13/15, video pro 5/8/10 s = 30/48/60. Total = director + preview (if a video) + the item. The formula `ceil(cost_usd * CREDIT_MARGIN / CREDIT_VALUE_USD)` is only a helper for the owner to set prices. Defaults: `CREDIT_VALUE_USD=0.008`, `CREDIT_MARGIN=3`, `LOCAL_VIDEO_COST_PER_SECOND=0.01`, `DIRECTOR_CALLS=4`, `DIRECTOR_AVG_TOKENS=3000`.
+- **Models are settings, one per job** (D74): `DIRECTOR_MODEL`; `IMAGE_MODEL` + `IMAGE_API` (`images` or `chat`); `UPGRADE_MODEL` + `UPGRADE_API` (empty = same as image); `VIDEO_ENGINE` (`demo`, `comfyui`, later `openrouter`) + `VIDEO_MODEL` + `COMFYUI_WORKFLOW`. No model name is ever written in Python code. `.env.example` has a **test** block (cheapest) and a **production** block (commented out).
+- Occasion: always defaults to `regular` for now; no festival auto-pick (D73).
+- Not in this build (D73): free tweaks on the result, refunds, listing orders, Pro "video ready" notification, real credit prices (set after the models are chosen).
 - No login or balance yet. Credits are only **counted**: `total_credits` is saved at create, `paid_credits` goes up at each paid step (Next, See preview, Generate, each preview change). The balance check (D31) comes with login.
 - Celery: queue `ai` (concurrency 4), queue `video` (concurrency 1, Pro results only).
 - Fake mode (`DIRECTOR_ENGINE=fake`, `IMAGE_ENGINE=fake`, `VIDEO_ENGINE=demo`) must run the whole flow for $0. All automated tests use fake mode. No test may call OpenRouter or ComfyUI for real.
@@ -115,6 +118,22 @@ Note: the old code still imports `config.VIDEO_ENGINE` etc. Keep those old names
 
 ---
 
+### Task 1b: Model settings per job (new, 2026-12-12)
+
+Card 2 built `app/config.py`. This task adds the model settings from D74.
+
+**Files:**
+- Modify: `app/config.py`, `.env.example`, `tests/test_config.py`
+
+- [ ] **Step 1: Write failing tests:** `test_model_settings_exist` (`IMAGE_API == "images"`, `UPGRADE_MODEL == ""`, `VIDEO_MODEL == ""`, `COMFYUI_WORKFLOW == "ltx_image_to_video.json"`); `test_upgrade_falls_back_to_image_model` (`settings.upgrade_model()` returns `IMAGE_MODEL` when `UPGRADE_MODEL` is empty, same for `upgrade_api()`); `test_env_changes_the_model` (monkeypatch the env var `IMAGE_MODEL`, make a new `Settings()`, assert the new value).
+- [ ] **Step 2:** Run `.venv/bin/pytest tests/test_config.py -v`. Expected: FAIL.
+- [ ] **Step 3:** Add to `Settings`: `IMAGE_API: str = "images"`, `UPGRADE_MODEL: str = ""`, `UPGRADE_API: str = ""`, `VIDEO_MODEL: str = ""`, `COMFYUI_WORKFLOW: str = "ltx_image_to_video.json"`, and two small methods `upgrade_model()` and `upgrade_api()`. Comment each line in simple words.
+- [ ] **Step 4:** In `.env.example`, add a **TEST** block (the D74 test models) and a **PRODUCTION** block with every line starting with `#`. A comment says: "to switch, comment one block and uncomment the other, then restart the server and workers".
+- [ ] **Step 5:** Run tests. Expected: PASS.
+- [ ] **Step 6:** Commit: `feat: model settings per job`.
+
+---
+
 ### Task 2: Database tables
 
 **Setup (once):** `brew install postgresql@17`, `brew services start postgresql@17`, then `createdb ekattor` and `createdb ekattor_test` (tools are in `/opt/homebrew/opt/postgresql@17/bin/`).
@@ -190,7 +209,10 @@ Card 3 built `Order` with the old fields. This task changes it to match Task 2 a
 - Produces:
   - `class OpenRouterError(Exception)` — simple message, for example "The AI service did not answer".
   - `chat_json(model: str, system: str, text: str, images: list[Path], schema: dict, client: httpx.Client | None = None) -> tuple[dict, float]` — POST `/chat/completions` with images as base64 data URLs, `response_format={"type": "json_schema", "json_schema": {"name": "answer", "schema": schema, "strict": True}}`, `usage={"include": True}`. Returns (parsed JSON, `usage.cost` or 0).
-  - `make_image(model: str, prompt: str, references: list[Path], out_path: Path, client=None) -> float` — POST `/chat/completions` with `modalities=["image","text"]`, saves the first returned image to `out_path`, returns cost. Copy the request/answer handling from `~/Documents/ai-studio/model-lab/lab.py` (around line 234).
+  - `make_image(model: str, api: str, prompt: str, references: list[Path], out_path: Path, client=None) -> float` — two ways, picked by `api` (D74):
+    - `"images"`: POST `/images` with `{"model", "prompt", "n": 1, "response_format": "b64_json", "input_references": [...]}` (Flux, Seedream). If a 400 comes back with `aspect_ratio` or `resolution` in the body, try once without them.
+    - `"chat"`: POST `/chat/completions` with `modalities=["image","text"]` (Gemini).
+    - Saves the first returned image to `out_path` as PNG, returns cost (`usage.cost`). Copy the handling from `~/Documents/ai-studio/model-lab/lab.py` (lines 190–245).
   - `get_prices(client=None) -> dict[str, dict]` — model id → `{"prompt": float, "completion": float, "image": float}` from `GET /models` and `GET /models?output_modalities=image`; cached in `STORAGE_DIR/prices.json`, downloaded again only if the file is older than 24 hours.
   - The `client` parameter exists so tests can pass `httpx.Client(transport=httpx.MockTransport(handler))`.
 
@@ -198,6 +220,7 @@ Card 3 built `Order` with the old fields. This task changes it to match Task 2 a
   - `test_chat_json_returns_parsed_answer_and_cost`: handler returns `{"choices":[{"message":{"content":"{\"a\":1}"}}],"usage":{"cost":0.002}}` → `({"a": 1}, 0.002)`; also assert the request had header `Authorization: Bearer <key>`.
   - `test_chat_json_raises_simple_error_on_500`: handler returns 500 → `OpenRouterError`.
   - `test_make_image_saves_png`: handler returns one base64 PNG → file exists, cost returned.
+  - `test_make_image_images_api_uses_images_address`: `api="images"` → the request went to `/images` with `input_references`.
   - `test_prices_are_cached_for_a_day`: two calls, handler called once.
 - [ ] **Step 2:** Run `.venv/bin/pytest tests/test_openrouter.py -v`. Expected: FAIL.
 - [ ] **Step 3:** Implement. Timeout 120 s for chat, 300 s for images.
@@ -251,8 +274,8 @@ Card 3 built `Order` with the old fields. This task changes it to match Task 2 a
 - Modify: `app/services/video_editor.py` (remove `text_image`, import from `text_drawer`)
 
 **Interfaces:**
-- Produces `image_maker.make_image(prompt: str, references: list[Path], out_path: Path) -> float` — OpenRouter (`settings.IMAGE_MODEL`) or, in fake mode, copies the first reference resized to `VIDEO_WIDTH × VIDEO_HEIGHT` and returns 0.
-- Produces `image_maker.upgrade_photo(photo: Path, out_path: Path) -> float` — cleans and sharpens her photo with the image model, with the fixed "keep the product exactly the same" rule (D47). Fake mode: copies the photo, cost 0.
+- Produces `image_maker.make_image(prompt: str, references: list[Path], out_path: Path) -> float` — OpenRouter (`settings.IMAGE_MODEL` with `settings.IMAGE_API`) or, in fake mode, copies the first reference resized to `VIDEO_WIDTH × VIDEO_HEIGHT` and returns 0.
+- Produces `image_maker.upgrade_photo(photo: Path, out_path: Path) -> float` — uses `settings.upgrade_model()` and `settings.upgrade_api()`; cleans and sharpens her photo with the image model, with the fixed "keep the product exactly the same" rule (D47). Fake mode: copies the photo, cost 0.
 - Produces `text_drawer.text_layer(text: str, place: str, size: int, width: int, height: int) -> Image` (moved from today's `VideoEditor.text_image`, same look) and `text_drawer.draw_texts(image_path: Path, texts: list[TextItem], out_path: Path) -> Path`.
 - Produces in `files.py`:
   - `order_dir(order_id: str) -> Path` (`STORAGE_DIR/orders/<id>/`, created)
@@ -316,7 +339,7 @@ Card 3 built `Order` with the old fields. This task changes it to match Task 2 a
 - `comfyui.ComfyUIEngine(client: httpx.Client | None = None)`:
   1. `GET /system_stats` — if it fails, raise `VideoError("Video maker is not running")`.
   2. `POST /upload/image` with the start image.
-  3. Load `workflows/ltx_image_to_video.json` as text, replace `"{{PROMPT}}"`, `"{{IMAGE}}"`, `{{SEED}}`, `{{FRAMES}}`, `{{WIDTH}}`, `{{HEIGHT}}`, then `json.loads`. Frames = `round(seconds * FPS / 8) * 8 + 1`.
+  3. Load `WORKFLOWS_DIR / settings.COMFYUI_WORKFLOW` as text, replace `"{{PROMPT}}"`, `"{{IMAGE}}"`, `{{SEED}}`, `{{FRAMES}}`, `{{WIDTH}}`, `{{HEIGHT}}`, then `json.loads`. Frames = `round(seconds * FPS / 8) * 8 + 1`.
   4. `POST /prompt` → `prompt_id`. 5. Every 3 s `GET /history/{prompt_id}` until done; fail after 15 minutes. 6. Download the video with `GET /view?filename=...`. Cost = `seconds × LOCAL_VIDEO_COST_PER_SECOND`.
 - `standard_video.animate(pictures: list[Path], seconds: list[float], effects: list[str], out_path: Path) -> float` — one FFmpeg clip per picture using effect `"zoom_in"`, `"zoom_out"`, `"pan_left"`, `"pan_right"` (unknown → `"zoom_in"`), then `VideoEditor.join`. Returns total seconds.
 - **Manual step for the owner** (the workflow file): install ComfyUI, build an LTX image-to-video graph in its editor, use "Export (API)", and put the placeholders above into the prompt, image, seed, length, width and height fields. Until then, commit a placeholder file and keep `VIDEO_ENGINE=demo`.
